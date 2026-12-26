@@ -1,5 +1,7 @@
 /** Small pieces used on more than one page. */
-import type { Cart, Order, Status, VegType } from "./api";
+import type { ReactNode } from "react";
+import type { Cart, Dish, Order, Status, VegType } from "./api";
+import { FoodArt } from "./FoodArt";
 
 export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
@@ -52,8 +54,78 @@ export function Progress({ order }: { order: Order }) {
   );
 }
 
+export const Stars = ({ rating }: { rating: number }) => (
+  <span className="stars" aria-label={`Rated ${rating}`}>
+    ★ {rating.toFixed(1)}
+  </span>
+);
+
+/** What the shopping pages need from the app: how many of a dish are in the cart, and how to change that. */
+export interface Shop {
+  quantityOf: (dishId: string) => number;
+  setQuantity: (dish: { id: string; name: string }, quantity: number) => void;
+}
+
+export function Stepper({ name, quantity, onChange }: { name: string; quantity: number; onChange: (quantity: number) => void }) {
+  return (
+    <span className="stepper">
+      <button onClick={() => onChange(quantity - 1)} aria-label={`One less ${name}`}>
+        −
+      </button>
+      <span aria-label={`Quantity ${quantity}`}>{quantity}</span>
+      <button onClick={() => onChange(quantity + 1)} aria-label={`One more ${name}`}>
+        +
+      </button>
+    </span>
+  );
+}
+
+interface DishCardProps {
+  dish: Dish;
+  shop: Shop;
+  blocked?: string;
+  hidePlace?: boolean;
+}
+
+export function DishCard({ dish, shop, blocked, hidePlace }: DishCardProps) {
+  const quantity = shop.quantityOf(dish.id);
+  return (
+    <li className={`dish-card ${blocked ? "blocked" : ""}`}>
+      <div className="picture">
+        <FoodArt name={dish.name} />
+        {!blocked &&
+          (quantity > 0 ? (
+            <Stepper name={dish.name} quantity={quantity} onChange={(n) => shop.setQuantity(dish, n)} />
+          ) : (
+            <button className="add" onClick={() => shop.setQuantity(dish, 1)} aria-label={`Add ${dish.name}`}>
+              Add
+            </button>
+          ))}
+      </div>
+      <strong>
+        <VegMark type={dish.veg_type} /> {dish.name}
+      </strong>
+      <span className="facts">
+        <b>{rupees(dish.price)}</b> <Stars rating={dish.rating} /> {dish.eta_minutes} minutes
+      </span>
+      <small>
+        {!hidePlace && <>{dish.restaurant_name}. </>}
+        {dish.spice_level > 0 ? `Spice ${dish.spice_level} of 5. ` : "Not spicy. "}
+        {dish.allergens.length > 0 && `Has ${dish.allergens.map(allergenName).join(", ")}.`}
+      </small>
+      {blocked && <small className="warn">{blocked}</small>}
+    </li>
+  );
+}
+
 /** The kitchen ticket. It shows the cart, and with `onChange` the quantities can be edited. */
-export function Ticket({ cart, onChange }: { cart: Cart; onChange?: (dishId: string, quantity: number) => void }) {
+interface TicketProps {
+  cart: Cart;
+  onChange?: (dishId: string, quantity: number) => void;
+  children?: ReactNode;
+}
+
+export function Ticket({ cart, onChange, children }: TicketProps) {
   return (
     <section className="ticket" aria-label="Your cart">
       <h2>{cart.restaurant_name}</h2>
@@ -66,15 +138,7 @@ export function Ticket({ cart, onChange }: { cart: Cart; onChange?: (dishId: str
               <small>{rupees(line.price)} each</small>
             </span>
             {onChange ? (
-              <span className="stepper">
-                <button onClick={() => onChange(line.dish_id, line.quantity - 1)} aria-label={`One less ${line.name}`}>
-                  −
-                </button>
-                <span aria-label={`Quantity ${line.quantity}`}>{line.quantity}</span>
-                <button onClick={() => onChange(line.dish_id, line.quantity + 1)} aria-label={`One more ${line.name}`}>
-                  +
-                </button>
-              </span>
+              <Stepper name={line.name} quantity={line.quantity} onChange={(n) => onChange(line.dish_id, n)} />
             ) : (
               <span className="count">× {line.quantity}</span>
             )}
@@ -90,6 +154,7 @@ export function Ticket({ cart, onChange }: { cart: Cart; onChange?: (dishId: str
         About {cart.eta_minutes} minutes to your door.
         {cart.over_budget && <b> Over your usual {rupees(cart.budget)}.</b>}
       </p>
+      {children}
     </section>
   );
 }

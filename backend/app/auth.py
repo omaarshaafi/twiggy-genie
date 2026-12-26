@@ -62,14 +62,14 @@ def revoke_token(db: Session, token: str) -> None:
 
 def new_guest(
     db: Session, *, diet: str, allergens: list[str], city: str, budget: int, name: str = "Guest",
-    area: str | None = None,
+    area: str | None = None, extra_menu: bool = True,
 ) -> User:
     """A user nobody can log in as. Used by the automated tests and the demo buttons."""
     area = area or next(iter(AREAS[city]))
     lat, lng = AREAS[city][area]
     user = User(
         email=f"guest-{secrets.token_hex(8)}@twiggy.invalid", name=name, diet=diet, allergens=allergens,
-        budget=budget, city=city, address=f"12, {area}", lat=lat, lng=lng,
+        budget=budget, city=city, address=f"12, {area}", lat=lat, lng=lng, extra_menu=extra_menu,
     )
     db.add(user)
     db.flush()

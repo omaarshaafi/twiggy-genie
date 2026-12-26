@@ -8,6 +8,7 @@ from sqlalchemy import create_engine, event, func, insert, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import BACKEND, settings
+from app.extra_menu import extra_menu
 from app.models import Base, Dish, Restaurant
 
 _sqlite = settings.database_url.startswith("sqlite")
@@ -46,4 +47,6 @@ def create_and_seed() -> None:
             return
         for model, file in ((Restaurant, "restaurants.json"), (Dish, "dishes.json")):
             rows = json.loads((BACKEND / "data" / file).read_text("utf-8"))
+            db.execute(insert(model), rows)
+        for model, rows in zip((Restaurant, Dish), extra_menu(), strict=True):
             db.execute(insert(model), rows)

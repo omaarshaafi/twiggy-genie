@@ -1,13 +1,26 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { api, type Cart, chat, type DishOption, type Me, type Message, type Order, type Preview, type Step } from "../api";
+import { FoodArt } from "../FoodArt";
+import { GenieFace, type Mood } from "../GenieFace";
 import { Progress, rupees, VegMark } from "../ui";
+import { canListen, canSpeak, useVoice } from "../voice";
 
 const EXAMPLES = [
   "Something spicy under ₹300 that arrives in 30 minutes",
   "Get me a light lunch",
   "Biryani for two",
-  "Something nice",
+  "Pizza and garlic bread",
 ];
+
+/** Another page can open this one with something to say, or with the microphone on. */
+type Opening = { say?: string; listen?: boolean } | null;
+
+/** What Genie says aloud. On screen the options are cards, so they are read out here. */
+function aloudText(reply: Message): string {
+  const options = reply.options?.map((o, i) => `${i + 1}: ${o.name}, ${rupees(o.price)}.`) ?? [];
+  return [reply.text, ...options, reply.choices && !reply.preview ? `You could say: ${reply.choices.join(", or ")}.` : ""].join(" ");
+}
 
 interface Props {
   me: Me;
@@ -23,6 +36,9 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const voice = useVoice((text) => void send(text, true));
+  const opening = useLocation().state as Opening;
+  const go = useNavigate();
 
   useEffect(() => {
     api<{ messages: Message[] }>("/api/chat").then(
@@ -34,8 +50,16 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
     end.current?.scrollIntoView({ block: "end" }); // Newer browsers return a promise, which React must not receive.
   }, [messages, busy]);
 
-  async function send(text: string) {
+  useEffect(() => {
+    if (!messages || !opening) return;
+    go(".", { replace: true, state: null }); // Used once, so going back doesn't say it again.
+    if (opening.say) void send(opening.say);
+    else if (opening.listen) voice.listen();
+  }, [messages, opening]);
+
+  async function send(text: string, bySpeaking = false) {
     if (!text.trim() || busy) return;
+    voice.hush();
     setBusy(true);
     setError("");
     setDraft("");
@@ -57,6 +81,8 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
         }
         show();
       });
+      // After a spoken message, listen for the answer too, so a whole order can be made by talking.
+      if (voice.aloud) voice.speak(aloudText(reply), bySpeaking && !reply.order ? voice.listen : undefined);
       await refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -64,7 +90,7 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
       setDraft(text);
     } finally {
       setBusy(false);
-      input.current?.focus();
+      if (!bySpeaking) input.current?.focus();
     }
   }
 
@@ -82,14 +108,16 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
     void send(draft);
   }
 
+  const mood: Mood = voice.listening ? "listening" : busy ? "thinking" : voice.speaking ? "speaking" : "idle";
   return (
     <div className="chat">
       <div className="messages" role="log" aria-label="Chat with Genie">
         {messages?.length === 0 && (
           <div className="opening">
+            <GenieFace mood={mood} />
             <h1>What do you feel like eating, {me.name}?</h1>
             <p>
-              Say it however you like. Genie already keeps to your diet
+              {canListen ? "Tap the microphone and say it, or type it." : "Say it however you like."} Genie already keeps to your diet
               {me.allergens.length > 0 && " and allergies"}, and never orders before you say yes.
             </p>
             <div className="chips">
@@ -129,10 +157,47 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
           {error}
         </p>
       )}
+      {voice.problem && (
+        <p className="error" role="alert">
+          {voice.problem}
+        </p>
+      )}
+      <div className="voice">
+        {messages && messages.length > 0 && <GenieFace mood={mood} />}
+        <p role="status">
+          {voice.listening ? "Listening. Say what you'd like." : voice.speaking ? "Genie is speaking." : ""}
+          {!canListen && "This browser can't listen, so please type. Chrome and Edge can."}
+        </p>
+        {voice.speaking && (
+          <button type="button" className="link" onClick={voice.hush}>
+            Stop speaking
+          </button>
+        )}
+        {canSpeak && (
+          <button type="button" className="link" onClick={voice.toggleAloud} aria-pressed={voice.aloud}>
+            {voice.aloud ? "Spoken answers: on" : "Spoken answers: off"}
+          </button>
+        )}
+      </div>
       <form onSubmit={submit}>
+        {canListen && (
+          <button
+            type="button"
+            className={`mic ${voice.listening ? "on" : ""}`}
+            disabled={busy}
+            onClick={voice.listening ? voice.stopListening : voice.listen}
+            aria-label={voice.listening ? "Stop listening" : "Speak to Genie"}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+              <path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3" />
+            </svg>
+          </button>
+        )}
         <input
           ref={input}
-          value={draft}
+          value={voice.listening ? voice.hearing : draft}
+          readOnly={voice.listening}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Masala dosa for two, not too spicy"
           aria-label="Message to Genie"
@@ -232,9 +297,11 @@ function DishOptions({ options, live, send }: { options: DishOption[]; live: boo
       {options.map((dish) => (
         <li key={dish.id}>
           <button disabled={!live} onClick={() => send(`${dish.name} from ${dish.restaurant}`)}>
-            <VegMark type={dish.veg_type} />
+            <FoodArt name={dish.name} />
             <span className="dish">
-              {dish.name}
+              <span>
+                <VegMark type={dish.veg_type} /> {dish.name}
+              </span>
               <small>
                 {dish.restaurant}, rated {dish.rating}, spice {dish.spice_level} of 5, {dish.eta_minutes} minutes
               </small>

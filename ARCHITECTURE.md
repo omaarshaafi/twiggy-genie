@@ -6,6 +6,7 @@ One idea shapes this design: **a language model may suggest, but only code decid
 flowchart LR
   A[Claude, Cursor,<br>MCP Inspector] -->|user's token| M
   W[Web app] -->|cookie| R[REST API]
+  B[Browser speech engine] <-->|text| W
   W -->|chat, streamed| G[Genie]
   G -->|user's token| M[MCP server<br>8 tools]
   G -.->|message, up to 8 safe dishes| L[Groq or Gemini<br>optional]
@@ -22,6 +23,7 @@ Everything runs in one FastAPI process. The REST API and the MCP server are two 
 |---|---|
 | `commerce.py` | Search, menus, carts, confirmations, orders |
 | `guardrails.py` | Is this dish safe for this user? |
+| `extra_menu.py` | The restaurants added beside the contest dataset |
 | `simulator.py` | Where an order is now |
 | `mcp_server.py` | The eight tools and the token check |
 | `main.py` | REST API, chat stream, web app files |
@@ -29,6 +31,8 @@ Everything runs in one FastAPI process. The REST API and the MCP server are two 
 | `genie/understand.py` | Rules that turn a message into a `Request` |
 | `genie/llm.py` | The model's two jobs, and what happens when it fails |
 | `genie/agent.py` | Ask, offer or act |
+
+The web app's voice is in `frontend/src/voice.ts`, and the food drawings are in `frontend/src/FoodArt.tsx`.
 
 ## Data model
 
@@ -45,7 +49,8 @@ erDiagram
   RESTAURANT ||--o{ ORDER : cooks
   ORDER ||--|{ ORDER_ITEM : contains
   ORDER ||--|{ ORDER_EVENT : "went through"
-  USER { string diet  json allergens  int budget  string address  float lat_lng }
+  USER { string diet  json allergens  int budget  string address  float lat_lng  bool extra_menu }
+  RESTAURANT { string name  string cuisine  bool is_open  bool extra }
   CONFIRMATION { string id  string fingerprint  int step  float expires_at  float used_at }
   ORDER { string status  int total  int eta_minutes  float placed_at }
   ORDER_ITEM { string name  int price  int quantity }
@@ -116,6 +121,10 @@ If a model is slow, limited or returns nonsense, the next model is tried and the
 | Search quietly ignoring a limit | It never does. It returns `exact_match: false` and says what is missing |
 
 ## Trade-offs
+
+- **Two menus, split by user.** People get 26 cuisines in every city, but automated tests must see the contest dataset exactly as it was given. `User.extra_menu` decides, and `commerce.py` applies it in search, menus, the home page and the cart. The cost is that the evals don't cover the added dishes, so those have their own tests.
+- **Voice in the browser, not on the server.** It is free, quick and needs no key, and the server handles only text. The cost is that quality and support depend on the browser, and Chrome sends the sound to Google. A speech service on the server would work everywhere, but costs money for every order.
+- **Drawn food, not photos.** Every dish gets a picture from its name, with nothing to download or license. Two similar dishes look alike.
 
 - **The order simulator has no background job.** An order's step is worked out from the time it was placed, whenever someone looks. It survives restarts and the free host going to sleep. The cost is that nothing happens between looks, so there are no push messages.
 - **SQLite by default, Postgres by setting.** One file makes the project easy to run. Each write locks SQLite, which is fine for a demo. CI runs the tests on both.

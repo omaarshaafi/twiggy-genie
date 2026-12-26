@@ -21,7 +21,7 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 from starlette.concurrency import run_in_threadpool
 
-from app.commerce import MAX_QUANTITY, base_name, words
+from app.commerce import MAX_QUANTITY, base_name, is_meal, words
 from app.db import session
 from app.genie import llm
 from app.genie.understand import Item, Request, is_no, is_yes, read
@@ -368,11 +368,11 @@ class Turn:
             if choice:
                 return next(d for d in shortlist if d["id"] == choice[0]), choice[1]
         if r.prefer == "light":
-            return min(dishes, key=lambda d: (d["cuisine"] != "Healthy", d["cuisine"] == "Desserts",
+            return min(dishes, key=lambda d: (d["cuisine"] != "Healthy", not is_meal(d["name"], d["cuisine"]),
                                               d["spice_level"])), ""
         if r.prefer == "nonveg":
             return next((d for d in dishes if d["veg_type"] == "nonveg"), dishes[0]), ""
-        meals = [d for d in dishes if d["cuisine"] != "Desserts"]
+        meals = [d for d in dishes if is_meal(d["name"], d["cuisine"])]
         return (meals or dishes)[0] if not r.items else dishes[0], ""
 
     async def _find_several(self, r: Request) -> None:
@@ -422,10 +422,14 @@ class Turn:
     def _offer_instead(self, r: Request, found: dict, dishes: list[dict], item: Item) -> None:
         if found["blocked"]:
             self.say(_blocked_line(found))
+            if any(b["reason"].startswith(("is not", "has meat")) for b in found["blocked"]):
+                self.say("Your diet is set on the Profile page, if that's not right.")
         else:
             limits = " within your limits" if _limits(r) or r.min_spice or r.max_spice or r.min_rating else ""
             self.say(f"I couldn't find {item.query or 'a match'} at any open restaurant in {self.user.city}{limits}.")
         related = any(w in words(f"{dishes[0]['name']} {dishes[0]['cuisine']}") for w in words(item.query))
+        if not related:
+            dishes = sorted(dishes, key=lambda d: not is_meal(d["name"], d["cuisine"]))  # Don't lead with a raita.
         self.say("Here's what comes closest." if related else "These are safe for you and highly rated.")
         self._offer(dishes, item.quantity)
 

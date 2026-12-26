@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app.commerce import base_name, words
 from app.config import BACKEND
+from app.extra_menu import extra_menu
 from app.guardrails import _ALLERGEN_ALIASES, normalise_allergens
 
 Action = Literal[
@@ -97,6 +98,8 @@ _SYNONYMS = {
     r"snacks?|chat items|chaats?": "street food", r"salads?": "salad", r"sea food": "seafood",
     r"indo[- ]chinese": "chinese", r"punjabi|mughlai": "north indian", r"idly": "idli", r"dosai": "dosa",
     r"parantha|paratha?s": "paratha", r"noodle": "noodles", r"prawns|shrimps?": "prawn",
+    r"coke|coca cola|pepsi": "cola", r"tea": "chai", r"drinks|cold drinks?|juices": "beverages",
+    r"tibetan|dumplings?": "momos", r"middle eastern|lebanese": "arabian", r"fast food": "american",
 }
 _NUMBERS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
@@ -133,14 +136,14 @@ _NOISE = set(
 @lru_cache
 def dish_names() -> list[str]:
     """Every dish name without its size, longest first."""
-    dishes = json.loads((BACKEND / "data" / "dishes.json").read_text("utf-8"))
+    dishes = json.loads((BACKEND / "data" / "dishes.json").read_text("utf-8")) + extra_menu()[1]
     return sorted({" ".join(words(base_name(d["name"]))) for d in dishes}, key=len, reverse=True)
 
 
 @lru_cache
 def vocabulary() -> frozenset[str]:
     """Every word used in a dish name or cuisine."""
-    places = json.loads((BACKEND / "data" / "restaurants.json").read_text("utf-8"))
+    places = json.loads((BACKEND / "data" / "restaurants.json").read_text("utf-8")) + extra_menu()[0]
     text = " ".join([*dish_names(), *{p["cuisine"] for p in places}])
     return frozenset(words(text))
 
@@ -168,6 +171,10 @@ def food_words(text: str) -> str:
         said = f" {' '.join(kept)} "
         if name := next((n for n in dish_names() if f" {n} " in said), None):
             return name
+        # Two known words are a clear request. Speech recognition hears "chicken biryani for two" as "... photo".
+        known = [w for w in kept if w in vocabulary()]
+        if len(known) > 1:
+            return " ".join(known)
     return " ".join(kept) if kept != ["veg"] else ""
 
 
@@ -344,7 +351,8 @@ def _read_action(r: Request, text: str) -> None:
         return plain("pick")
     if has(r"\b(?:show|view|see|what's in|whats in|what is in)\b.*\b(?:cart|basket)\b") or said in ("cart", "my cart"):
         return plain("cart")
-    if has(r"\bcheck ?out\b|\bplace (?:the |my |an )?order\b|\bthat's (?:all|it)\b") and not food_words(text):
+    finish = r"\bcheck ?out\b|\bplace (?:the |my |an )?order\b|\bthat's (?:all|it)\b"
+    if has(finish) and not food_words(re.sub(finish, " ", text)):
         return plain("checkout")
     if has(r"\b(?:more|other|another|different) (?:options?|choices?|suggestions?|dish(?:es)?)\b|\bwhat else\b"
            r"|\b(?:something|anything) (?:else|different)\b") and not food_words(text):

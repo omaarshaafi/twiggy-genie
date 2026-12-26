@@ -4,7 +4,11 @@ Tell Genie what you feel like eating: "something spicy under ₹300 that arrives
 
 **Live:** https://twiggy-genie-z62i.onrender.com (free hosting that sleeps, so the first visit can take a minute)
 
-![Genie finds a dish, shows each tool call and asks before ordering](docs/chat.jpg)
+![The home page: search, 26 cuisines, dishes and restaurants nearby](docs/home.jpg)
+
+You can browse and order like in any food app, or talk to Genie and hear it answer.
+
+![Genie finds a dish, shows each tool call and asks before ordering](docs/genie.jpg)
 
 There are three pieces, served by one app:
 
@@ -12,18 +16,19 @@ There are three pieces, served by one app:
 |---|---|---|
 | Commerce API | `/api` | Accounts, search, menus, carts, orders, and a delivery simulator |
 | MCP server | `/mcp` | The same shop as eight typed tools, over Streamable HTTP with a token for each user |
-| Genie | `/` | A chat that shows every tool call, with a live cart and order tracking |
+| Genie | `/` | A home page with restaurants nearby, and a chat you can type or speak to. It shows every tool call, with a live cart and order tracking |
 
 Genie has no private way in. It uses the MCP server like any outside assistant, with the user's own token, so every safety rule is enforced in one place. [ARCHITECTURE.md](ARCHITECTURE.md) explains how and why.
 
 ## Try it
 
-**In the browser.** Open the live link and choose Asha, Mehul or Kabir. Each visitor gets a private copy, with no sign-up. You can also create your own account.
+**In the browser.** Open the live link and choose Riya, Asha, Mehul or Kabir. Riya eats everything, and the others show how diets and allergies change the menu. Each visitor gets a private copy, with no sign-up. You can also create your own account.
 
 **Test logins**, shared by everyone who uses them:
 
 | Email | Password | Profile |
 |---|---|---|
+| `riya@twiggy.example` | `twiggy-demo` | Eats everything, no allergies, Bengaluru |
 | `asha@twiggy.example` | `twiggy-demo` | Vegetarian, no peanut, Bengaluru |
 | `mehul@twiggy.example` | `twiggy-demo` | Jain, no gluten, Mumbai |
 | `kabir@twiggy.example` | `twiggy-demo` | Eats everything, no shellfish, Chennai |
@@ -38,6 +43,14 @@ curl -X POST https://twiggy-genie-z62i.onrender.com/api/eval/token \
 ```
 
 This makes a new user with that profile. Use the token as `Authorization: Bearer twg_...` at `https://twiggy-genie-z62i.onrender.com/mcp`. `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. To get a token for your own account, use the Connect page.
+
+A test user sees **only the 120 restaurants from the contest dataset**. See [Two menus](#two-menus).
+
+### Talk to Genie
+
+Press "Talk to Genie", or the microphone in the chat. Genie reads its answers aloud, then listens again, so you can make a whole order by speaking. "Spoken answers" turns the voice off.
+
+The browser does this work with the Web Speech API. Chrome and Edge can listen, and other browsers can still type. **Chrome sends the sound to Google to turn it into text.** This server receives only the text, so a spoken "yes" passes the same checks as a typed one.
 
 ### Connect an assistant
 
@@ -101,7 +114,7 @@ To deploy on Render, create a Blueprint from [render.yaml](render.yaml), or a Do
 
 ```bash
 cd backend
-pytest                                             # 120 tests
+pytest                                             # 146 tests
 python -m evals.run --url http://localhost:8000    # needs the server running
 ```
 
@@ -114,8 +127,8 @@ Run on 26 December 2026 against a local server, read by: rules.
 | Task success | 40 of 40 | 32 of 32 |
 | Constraint violations | 0 | 0 |
 | Tool calls per task | 3.9 | 5.6 |
-| Median latency per message | 138 ms | 142 ms |
-| 95th percentile latency | 384 ms | 527 ms |
+| Median latency per message | 126 ms | 134 ms |
+| 95th percentile latency | 374 ms | 531 ms |
 | Model tokens per task | 0 | 0 |
 | Model cost per task | $0.00000 | $0.00000 |
 
@@ -137,6 +150,13 @@ The same 72 cases also all passed against the live site on 26 December 2026, wit
 
 These and other misses became eval cases or tests. Anything the rules can't read still ends in a question or a choice, never in an order.
 
+## Two menus
+
+The contest dataset has eight cuisines, and no city has all of them. There is no biryani in Bengaluru, for example. So [extra_menu.py](backend/app/extra_menu.py) adds 198 made-up restaurants with 2,850 dishes: 26 cuisines in each of the six cities.
+
+- People who sign up, log in or use a demo profile see both menus.
+- Users made by `/api/eval/token` see only the contest dataset, so tests and evals run on the original data, unchanged. Their results therefore say nothing about the added dishes. Separate tests check those: that every city has every cuisine, and that names agree with the declared diet and allergens.
+
 ## Feature status
 
 | | Feature | Status |
@@ -150,12 +170,15 @@ These and other misses became eval cases or tests. Anything the rules can't read
 | G1 | Streaming replies with a readable tool trace | Done. Each step streams as it happens, and the text arrives as one piece |
 | G2 | Preference memory | Part. Allergies and diet you mention last for the chat, and "same as last time" repeats an order |
 | G3 | Live order tracking in the chat | Done, by checking every five seconds |
-| Bonus | Voice, Hinglish, group orders, time and weather | Not built |
+| Bonus | Voice | Done, in browsers with speech recognition |
+| Bonus | Hinglish, group orders, time and weather | Not built |
 
 Known limits:
 
 - On the free host the disk is temporary, so accounts and orders are lost when it restarts, unless `DATABASE_URL` is set. The demo profiles come back by themselves.
 - Menus list only seven allergens and no ingredients. Fish isn't one of them, so it is recognised by dish name.
+- Speech recognition can mishear. Genie shows what it heard, and still needs a yes before it orders. It was tested in Chrome on Windows with one recorded sentence, and with stand-ins for the speech engine, but not on phones.
+- The food pictures are drawings made in code from the dish's name, not photos.
 - Deliveries are simulated and run six times faster than real life. No food or money moves.
 
 ## AI usage log
@@ -164,5 +187,5 @@ Known limits:
 |---|---|
 | Building it | Claude Code (Claude Opus 5.6) wrote the code, tests and documents in one long working session, from the contest brief and my decisions on scope and hosting |
 | Checking it | Claude Code ran the tests, evals and browser checks, and wrote the 60 unseen conversations described above |
-| Data | The restaurants, dishes and 40 sample intents came with the brief. No AI-made data was added to them |
+| Data | The restaurants, dishes and 40 sample intents came with the brief. They are unchanged. Claude Code made up the 198 extra restaurants and their dishes, prices, allergens and ratings, and test users never see them |
 | In the product | With a key set, Groq (`gpt-oss-120b`, then `gpt-oss-20b`) or Gemini reads messages and picks between safe dishes. It never calls a tool, places an order or sees a confirmation id |

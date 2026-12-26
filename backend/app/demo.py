@@ -1,4 +1,4 @@
-"""Ready-made profiles for visitors, and three fixed logins for reviewers."""
+"""Ready-made profiles for visitors, and four fixed logins for reviewers."""
 
 from sqlalchemy import select
 
@@ -7,6 +7,10 @@ from app.db import session
 from app.models import User
 
 PERSONAS = [
+    {
+        "id": "all", "name": "Riya", "diet": "nonveg", "allergens": [], "city": "Bengaluru", "budget": 500,
+        "try": "chicken biryani for two",
+    },
     {
         "id": "veg", "name": "Asha", "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 400,
         "try": "something spicy under 300 that arrives in 30 minutes",

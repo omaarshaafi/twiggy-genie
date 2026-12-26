@@ -28,6 +28,8 @@ class User(Base):
     address: Mapped[str] = mapped_column(String(200))
     lat: Mapped[float] = mapped_column(Float)
     lng: Mapped[float] = mapped_column(Float)
+    # False for automated tests, which see only the restaurants that came with the brief.
+    extra_menu: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
 
 
@@ -55,6 +57,7 @@ class Restaurant(Base):
     open_hours: Mapped[str] = mapped_column(String(20))
     is_open: Mapped[bool] = mapped_column(Boolean)
     price_band: Mapped[int] = mapped_column(Integer)
+    extra: Mapped[bool] = mapped_column(Boolean, default=False)  # Added by us. See extra_menu.py.
 
 
 class Dish(Base):

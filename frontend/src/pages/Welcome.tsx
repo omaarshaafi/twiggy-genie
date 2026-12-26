@@ -1,19 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { api, type Cart, type Me, type Persona } from "../api";
+import { api, type Me, type Persona } from "../api";
 import { NEW_PROFILE, ProfileFields } from "../ProfileFields";
-import { allergenName, DIET_NAMES, Ticket } from "../ui";
-
-// What Genie really answers to the sentence beside it, for a vegetarian in Bengaluru.
-const SAMPLE: Cart = {
-  restaurant_name: "Sweet Corner 85",
-  items: [
-    { dish_id: "D2114", name: "Mysore Masala Dosa (Regular)", veg_type: "veg", quantity: 1, price: 272, line_total: 272 },
-  ],
-  total: 272,
-  eta_minutes: 23,
-  budget: 400,
-  over_budget: false,
-};
+import { FoodArt } from "../FoodArt";
+import { GenieFace } from "../GenieFace";
+import { allergenName, DIET_NAMES } from "../ui";
 
 export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
   const [mode, setMode] = useState<"login" | "signup">("signup");
@@ -42,13 +32,18 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
 
   return (
     <div className="welcome">
-      <section className="leaf hero">
+      <section className="hero">
         <p className="brand">
-          Genie <span>by Twiggy</span>
+          Twiggy <span>Genie</span>
         </p>
-        <h1>Say what you feel like eating. Genie orders it, safely.</h1>
+        <h1>Say what you feel like eating. Genie orders it.</h1>
         <p className="quote">“Something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian”</p>
-        <Ticket cart={SAMPLE} />
+        <GenieFace />
+        <div className="spread">
+          {["Chicken Biryani", "Masala Dosa", "Farmhouse Pizza", "Gulab Jamun"].map((name) => (
+            <FoodArt key={name} name={name} />
+          ))}
+        </div>
       </section>
       <main className="page">
         <h2>Try it now</h2>
@@ -59,8 +54,8 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
               <button disabled={busy} onClick={() => enter("/api/auth/demo", { persona: p.id })}>
                 <strong>{p.name}</strong>
                 <span>
-                  {DIET_NAMES[p.diet] === "Everything" ? "Eats everything" : DIET_NAMES[p.diet]}, no{" "}
-                  {p.allergens.map(allergenName).join(", ")}, in {p.city}
+                  {DIET_NAMES[p.diet] === "Everything" ? "Eats everything" : DIET_NAMES[p.diet]}
+                  {p.allergens.length > 0 && `, no ${p.allergens.map(allergenName).join(", ")}`}, in {p.city}
                 </span>
               </button>
             </li>

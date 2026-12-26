@@ -43,6 +43,56 @@ export interface Order {
   can_cancel: boolean;
 }
 
+interface DishFacts {
+  id: string;
+  name: string;
+  price: number;
+  veg_type: VegType;
+  spice_level: number;
+  allergens: string[];
+  rating: number;
+  eta_minutes: number;
+}
+
+export interface Dish extends DishFacts {
+  restaurant_id: string;
+  restaurant_name: string;
+  cuisine: string;
+}
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  cuisine: string;
+  rating: number;
+  is_open: boolean;
+  open_hours: string;
+  distance_km: number;
+}
+
+export interface HomeRestaurant extends Restaurant {
+  eta_minutes: number;
+  from_price: number | null;
+  dishes: string[];
+  safe_dishes: number;
+}
+
+export interface Home {
+  restaurants: HomeRestaurant[];
+  popular: Dish[];
+}
+
+export interface Menu {
+  restaurant: Restaurant;
+  dishes: (DishFacts & { allowed: boolean; blocked_reason: string | null })[];
+}
+
+export interface SearchResult {
+  exact_match: boolean;
+  restaurants: (Restaurant & { dishes: DishFacts[] })[];
+  blocked: { name: string; reason: string }[];
+}
+
 export interface DishOption {
   id: string;
   name: string;
@@ -120,6 +170,13 @@ function readError(body: { detail?: unknown }): string {
   return "The server couldn't do that. Try again.";
 }
 
+/** `code` is the server's name for the problem, such as DIFFERENT_RESTAURANT. */
+export class ApiError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
+
 async function request(path: string, method: string, body?: unknown): Promise<Response> {
   let response: Response;
   try {
@@ -131,7 +188,10 @@ async function request(path: string, method: string, body?: unknown): Promise<Re
   } catch {
     throw new Error("Can't reach the server. Check your connection and try again.");
   }
-  if (!response.ok) throw new Error(readError(await response.json().catch(() => ({}))));
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new ApiError(readError(problem), problem.code);
+  }
   return response;
 }
 

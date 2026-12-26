@@ -30,7 +30,7 @@ from app.guardrails import ALLERGENS, DIETS, normalise_allergens, normalise_diet
 from app.mcp_server import McpEndpoint, mcp_app
 from app.models import ChatMessage, ChatState, User
 from app.places import AREAS, find_city
-from app.schemas import Cart, Menu, OrderOut, Preview, SearchResult, SecondConfirmation
+from app.schemas import Cart, Home, Menu, OrderOut, Preview, SearchResult, SecondConfirmation
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 SESSION_COOKIE = "twiggy_session"
@@ -257,9 +257,12 @@ class EvalProfile(BaseModel):
 
 @app.post("/api/eval/token", dependencies=[limit(300)])
 def eval_token(body: EvalProfile) -> dict[str, str]:
-    """A fresh user with this profile, and a bearer token for the MCP server. For automated tests."""
+    """A fresh user with this profile, and a bearer token for the MCP server. For automated tests.
+
+    This user sees only the restaurants that came with the brief, so results can be checked against that data.
+    """
     with session() as db:
-        return {"token": issue_token(db, new_guest(db, **body.model_dump()), "mcp")}
+        return {"token": issue_token(db, new_guest(db, **body.model_dump(), extra_menu=False), "mcp")}
 
 
 # ---------- shop ----------
@@ -268,6 +271,12 @@ def eval_token(body: EvalProfile) -> dict[str, str]:
 @app.get("/api/options")
 def options() -> dict:
     return {"diets": DIETS, "allergens": ALLERGENS, "cities": {city: list(areas) for city, areas in AREAS.items()}}
+
+
+@app.get("/api/home")
+def home(user: CurrentUser) -> Home:
+    with session() as db:
+        return commerce.home(db, user)
 
 
 @app.get("/api/restaurants")

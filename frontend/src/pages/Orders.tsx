@@ -26,7 +26,7 @@ export function OrdersPage({ orders, refresh }: { orders: Order[]; refresh: () =
       )}
       {orders.length === 0 && (
         <p>
-          Nothing yet. <Link to="/">Ask Genie for something to eat.</Link>
+          Nothing yet. <Link to="/genie">Ask Genie for something to eat.</Link>
         </p>
       )}
       {orders.map((order) => (

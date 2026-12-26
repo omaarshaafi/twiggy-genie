@@ -60,6 +60,26 @@ class Menu(BaseModel):
     dishes: list[MenuDish]
 
 
+class HomeRestaurant(RestaurantOut):
+    """A card on the home page. The numbers count only dishes that are safe for this user."""
+
+    eta_minutes: int
+    from_price: int | None
+    dishes: list[str]
+    safe_dishes: int
+
+
+class HomeDish(DishOut):
+    restaurant_id: str
+    restaurant_name: str
+    cuisine: str
+
+
+class Home(BaseModel):
+    restaurants: list[HomeRestaurant]
+    popular: list[HomeDish]
+
+
 class CartLine(BaseModel):
     dish_id: str
     name: str

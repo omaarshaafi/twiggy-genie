@@ -70,7 +70,7 @@ def search_restaurants(
     query: Annotated[str, Field(description="Dish, cuisine or restaurant, such as 'paneer biryani'. Empty = any")] = "",
     cuisine: Annotated[
         str | None,
-        Field(description="South Indian, North Indian, Chinese, Biryani, Street Food, Seafood, Healthy or Desserts"),
+        Field(description="A kind of food, such as South Indian, Chinese, Biryani, Healthy, Seafood or Desserts"),
     ] = None,
     veg_only: Annotated[bool, Field(description="Only vegetarian dishes. The user's own diet always applies")] = False,
     jain_only: Annotated[bool, Field(description="Only Jain-friendly dishes")] = False,

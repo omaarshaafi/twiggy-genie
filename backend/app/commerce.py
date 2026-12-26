@@ -24,6 +24,9 @@ from app.schemas import (
     Cart,
     CartLine,
     DishOut,
+    Home,
+    HomeDish,
+    HomeRestaurant,
     Menu,
     MenuDish,
     OrderEventOut,
@@ -53,6 +56,10 @@ class ShopError(Exception):
 
 def _distance(user: User, restaurant: Restaurant) -> float:
     return distance_km(user.lat, user.lng, restaurant.lat, restaurant.lng)
+
+
+def _can_see(user: User, restaurant: Restaurant) -> bool:
+    return user.extra_menu or not restaurant.extra
 
 
 def _eta(user: User, dish: Dish) -> int:
@@ -105,7 +112,10 @@ def _closest(query: list[str], safe: list[Dish], blocked: list[Dish]) -> list[Di
     """Safe dishes to offer when nothing matches, from the nearest idea to the furthest."""
     if same_number := [d for d in safe if words(d.restaurant.name)[-1] in query]:
         return same_number  # "Spice House 7" is most likely the place whose name ends in 7.
-    scores = {d.id: sum(w in words(f"{d.name} {d.restaurant.cuisine}") for w in query) for d in safe}
+    # A word in the dish's name counts double. "Chicken biryani" is nearer to Paneer Biryani than to a raita.
+    scores = {
+        d.id: sum(2 * (w in words(d.name)) or w in words(d.restaurant.cuisine) for w in query) for d in safe
+    }
     if best := max(scores.values(), default=0):
         return [d for d in safe if scores[d.id] == best]
     cuisines = {d.restaurant.cuisine for d in blocked}
@@ -126,6 +136,8 @@ def search_restaurants(
     """
     avoid = normalise_allergens(exclude_allergens or [])
     statement = select(Dish).join(Restaurant).where(Restaurant.city == user.city)
+    if not user.extra_menu:
+        statement = statement.where(Restaurant.extra.is_(False))
     if open_only:
         statement = statement.where(Restaurant.is_open)
     if min_rating is not None:
@@ -148,6 +160,8 @@ def search_restaurants(
     reasons = {d.id: unsafe_reason(user, d, avoid) for d in dishes}
     safe = [d for d in dishes if not reasons[d.id]]
     found = [d for d in safe if _is_match(wanted, d)]
+    # "Biryani" means the dish if there is one, not the raita from a biryani restaurant.
+    found = [d for d in found if wanted and set(wanted) <= set(words(d.name))] or found
     blocked = [d for d in dishes if wanted and reasons[d.id] and _is_match(wanted, d)]
     exact = bool(found)
     if not found:
@@ -202,9 +216,17 @@ def base_name(name: str) -> str:
     return re.sub(r" \((Regular|Large|Special|Combo)\)$", "", name)
 
 
+def is_meal(name: str, cuisine: str) -> bool:
+    """Not a sweet, a drink or a side. For when we choose what to show, not when the user names a dish."""
+    side = r"\b(?:naan|roti|parotta|raita|chips|fries|bread|soup|cola|soda|chai|coffee)\b"
+    sweet = (r"\b(?:doi|rasgulla|sandesh|payasam|shrikhand|poli|ghevar|jalebi|baklava|kunafa|tiramisu|cake|churros"
+             r"|sticky|ice cream|smoothie|fruit)\b")
+    return cuisine not in ("Desserts", "Beverages") and not re.search(f"{side}|{sweet}", name.lower())
+
+
 def get_menu(db: Session, user: User, restaurant_id: str) -> Menu:
     restaurant = db.get(Restaurant, restaurant_id.strip().upper())
-    if not restaurant:
+    if not restaurant or not _can_see(user, restaurant):
         raise ShopError("RESTAURANT_NOT_FOUND", f"There is no restaurant with id {restaurant_id}.")
     dishes = db.scalars(select(Dish).where(Dish.restaurant_id == restaurant.id).order_by(Dish.id))
     return Menu(
@@ -214,6 +236,40 @@ def get_menu(db: Session, user: User, restaurant_id: str) -> Menu:
             for d in dishes
         ],
     )
+
+
+def home(db: Session, user: User) -> Home:
+    """What the home page shows: every restaurant in the city, nearest first, and well-rated dishes to start from."""
+    statement = select(Dish).join(Restaurant).where(Restaurant.city == user.city)
+    if not user.extra_menu:
+        statement = statement.where(Restaurant.extra.is_(False))
+    menus: dict[str, list[Dish]] = defaultdict(list)
+    for dish in db.scalars(statement):
+        menus[dish.restaurant_id].append(dish)
+    cards, best = [], {}
+    for menu in menus.values():
+        safe = sorted((d for d in menu if not unsafe_reason(user, d)), key=lambda d: (-d.rating, d.id))
+        cards.append(HomeRestaurant(
+            **_restaurant_out(user, menu[0].restaurant).model_dump(), safe_dishes=len(safe),
+            eta_minutes=min(_eta(user, d) for d in menu), from_price=min((d.price for d in safe), default=None),
+            dishes=list(dict.fromkeys(base_name(d.name) for d in sorted(
+                safe or menu, key=lambda d: not is_meal(d.name, d.restaurant.cuisine))))[:4],
+        ))
+        for dish in safe if menu[0].restaurant.is_open else []:
+            name = base_name(dish.name)
+            if name not in best or dish.rating > best[name].rating:
+                best[name] = dish
+    cards.sort(key=lambda r: (not r.is_open, r.distance_km, r.id))
+    # Two from each cuisine at most, so one kind of food doesn't fill the row.
+    popular, count = [], defaultdict(int)
+    for dish in sorted(best.values(), key=lambda d: (-d.rating, _eta(user, d), d.id)):
+        if count[dish.restaurant.cuisine] < 2 and len(popular) < 16 and is_meal(dish.name, dish.restaurant.cuisine):
+            count[dish.restaurant.cuisine] += 1
+            popular.append(HomeDish(
+                **_dish_fields(user, dish), restaurant_id=dish.restaurant_id, restaurant_name=dish.restaurant.name,
+                cuisine=dish.restaurant.cuisine,
+            ))
+    return Home(restaurants=cards, popular=popular)
 
 
 # ---------- cart ----------
@@ -263,7 +319,7 @@ def add_to_cart(
 ) -> Cart:
     """Add a dish, or with mode "set" make its quantity exact. Setting 0 removes it."""
     dish = db.get(Dish, dish_id.strip().upper())
-    if not dish:
+    if not dish or not _can_see(user, dish.restaurant):
         raise ShopError("DISH_NOT_FOUND", f"There is no dish with id {dish_id}.")
     if quantity < (0 if mode == "set" else 1):
         raise ShopError("BAD_QUANTITY", "The quantity must be at least 1. To remove a dish, set it to 0.")
