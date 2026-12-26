@@ -114,7 +114,7 @@ To deploy on Render, create a Blueprint from [render.yaml](render.yaml), or a Do
 
 ```bash
 cd backend
-pytest                                             # 146 tests
+pytest                                             # 147 tests
 python -m evals.run --url http://localhost:8000    # needs the server running
 ```
 

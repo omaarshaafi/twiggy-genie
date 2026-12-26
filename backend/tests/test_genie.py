@@ -1,5 +1,6 @@
 """How Genie reads messages and holds a conversation, and what a misbehaving model can't make it do."""
 
+import asyncio
 import json
 
 import httpx
@@ -174,3 +175,11 @@ def test_the_rules_take_over_when_the_model_fails(user, monkeypatch, failure):
     reply = asha.chat("masala dosa")
     assert "Masala Dosa" in reply["preview"]["cart"]["items"][0]["name"]
     assert reply["stats"]["model_failures"]
+
+
+def test_the_model_may_use_words_the_menus_do_not(monkeypatch):
+    items = [{"query": "Dumplings", "quantity": 1}, {"query": "coke", "quantity": 2}]
+    fake = FakeModel(monkeypatch, FORM | {"items": items})
+    request = asyncio.run(llm.read("a plate of dumplings and two cokes", [], [], llm.Usage()))
+    assert [(i.query, i.quantity) for i in request.items] == [("momo", 1), ("cola", 2)]
+    assert "Momos" in fake.bodies[0]["messages"][0]["content"], "the model must be told every cuisine"

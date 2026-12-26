@@ -178,6 +178,14 @@ def food_words(text: str) -> str:
     return " ".join(kept) if kept != ["veg"] else ""
 
 
+def menu_words(food: str) -> str:
+    """A food in the words the menus use, so "coke" finds Cola and "dumplings" finds momos."""
+    food = food.lower()
+    for pattern, word in _SYNONYMS.items():
+        food = re.sub(rf"\b(?:{pattern})\b", word, food)
+    return food_words(food) or food
+
+
 # ---------- reading ----------
 
 _NEGATION = r"(?:no|not|without|avoid|skip|minus|never|except|allergic|can't|cannot|don't|dont|hate|intolerant)"

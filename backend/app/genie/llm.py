@@ -13,7 +13,8 @@ import httpx
 from pydantic import ValidationError
 
 from app.config import settings
-from app.genie.understand import Request
+from app.extra_menu import extra_menu
+from app.genie.understand import Request, menu_words
 
 log = logging.getLogger("genie.llm")
 
@@ -166,19 +167,20 @@ action:
 - more: wants other options than the ones shown.
 - chat: not about food or an order.
 items: each named dish or cuisine, in plain English with normal spelling, without words for diet, taste or price.
-  "chicken biryani for two" is quantity 2. A cuisine is one of South Indian, North Indian, Chinese, Biryani,
-  Street Food, Seafood, Healthy, Desserts. Something healthy is Healthy. Something sweet is Desserts.
+  "chicken biryani for two" is quantity 2. A cuisine is one of CUISINES.
+  Something healthy is Healthy. Something sweet is Desserts. A drink with no name is Beverages.
 max_total: rupee limit for the whole order. max_eta: minutes.
 min_spice, max_spice: from 0 to 5. Spicy is min 3, very spicy min 4, not too spicy max 2, mild max 1.
 change: only when compared with what is already in the cart, such as "something less spicy".
 avoid: ingredients the user can't or won't eat.
 browse: true for a question or "show me", when nothing should be added yet.
 surprise: true if the user lets Genie choose. instead: true if it should replace the cart."""
+_CUISINES = ", ".join(sorted({r["cuisine"] for r in extra_menu()[0]}))
 
 
 async def read(message: str, cart: list[str], offered: list[str], usage: Usage) -> Request | None:
     context = json.dumps({"in_cart": cart, "options_just_shown": offered, "message": message}, ensure_ascii=False)
-    answer = await _ask(_READ_SYSTEM, context, "request", _READ_SCHEMA, usage)
+    answer = await _ask(_READ_SYSTEM.replace("CUISINES", _CUISINES), context, "request", _READ_SCHEMA, usage)
     if answer is None:
         return None
     try:
@@ -189,6 +191,7 @@ async def read(message: str, cart: list[str], offered: list[str], usage: Usage) 
         return None
     for item in request.items:
         item.quantity = max(1, item.quantity)
+        item.query = menu_words(item.query)  # The model may say "coke" where the menu says "Cola".
     return request
 
 
