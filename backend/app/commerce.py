@@ -16,7 +16,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.guardrails import normalise_allergens, unsafe_reason
+from app.guardrails import allergens_in, normalise_allergens, unsafe_reason
 from app.models import CartItem, Confirmation, Dish, Order, OrderEvent, OrderItem, Restaurant, User
 from app.places import distance_km, travel_minutes
 from app.schemas import (
@@ -69,7 +69,7 @@ def _restaurant_out(user: User, r: Restaurant) -> RestaurantOut:
 def _dish_fields(user: User, d: Dish) -> dict:
     return dict(
         id=d.id, name=d.name, price=d.price, veg_type=d.veg_type, jain_friendly=d.jain_friendly,
-        spice_level=d.spice_level, allergens=d.allergens, rating=d.rating, eta_minutes=_eta(user, d),
+        spice_level=d.spice_level, allergens=sorted(allergens_in(d)), rating=d.rating, eta_minutes=_eta(user, d),
     )
 
 
@@ -114,6 +114,7 @@ def _closest(query: list[str], safe: list[Dish], blocked: list[Dish]) -> list[Di
 
 def search_restaurants(
     db: Session, user: User, *, query: str = "", cuisine: str | None = None, veg_only: bool = False,
+    jain_only: bool = False,
     max_price: int | None = None, min_rating: float | None = None, max_eta_minutes: int | None = None,
     min_spice: int | None = None, max_spice: int | None = None, exclude_allergens: list[str] | None = None,
     restaurant_id: str | None = None, open_only: bool = True, sort: str = "best", limit: int = 10,
@@ -135,6 +136,8 @@ def search_restaurants(
         statement = statement.where(Dish.price <= max_price)
     if veg_only:
         statement = statement.where(Dish.veg_type == "veg")
+    if jain_only:
+        statement = statement.where(Dish.jain_friendly, Dish.veg_type == "veg")
     if min_spice is not None:
         statement = statement.where(Dish.spice_level >= min_spice)
     if max_spice is not None:
@@ -227,7 +230,8 @@ def view_cart(db: Session, user: User) -> Cart:
     lines = [
         CartLine(
             dish_id=i.dish_id, name=i.dish.name, veg_type=i.dish.veg_type, spice_level=i.dish.spice_level,
-            quantity=i.quantity, price=i.dish.price, line_total=i.dish.price * i.quantity,
+            allergens=sorted(allergens_in(i.dish)), quantity=i.quantity, price=i.dish.price,
+            line_total=i.dish.price * i.quantity,
         )
         for i in items
     ]
@@ -405,7 +409,7 @@ def _iso(seconds: float) -> str:
 
 
 def _order_out(db: Session, order: Order) -> OrderOut:
-    veg = {d.id: d for d in db.scalars(select(Dish).where(Dish.id.in_([i.dish_id for i in order.items])))}
+    dishes = {d.id: d for d in db.scalars(select(Dish).where(Dish.id.in_([i.dish_id for i in order.items])))}
     left = 0 if order.status in ("DELIVERED", "CANCELLED") else max(
         0, round(order.eta_minutes - minutes_since_placed(order, time.time())))
     return OrderOut(
@@ -414,9 +418,9 @@ def _order_out(db: Session, order: Order) -> OrderOut:
         placed_at=_iso(order.placed_at), minutes_left=left, can_cancel=order.status in CANCELLABLE,
         items=[
             CartLine(
-                dish_id=i.dish_id, name=i.name, veg_type=veg[i.dish_id].veg_type,
-                spice_level=veg[i.dish_id].spice_level, quantity=i.quantity, price=i.price,
-                line_total=i.price * i.quantity,
+                dish_id=i.dish_id, name=i.name, veg_type=dishes[i.dish_id].veg_type,
+                spice_level=dishes[i.dish_id].spice_level, allergens=sorted(allergens_in(dishes[i.dish_id])),
+                quantity=i.quantity, price=i.price, line_total=i.price * i.quantity,
             )
             for i in order.items
         ],

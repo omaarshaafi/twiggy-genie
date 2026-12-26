@@ -65,6 +65,7 @@ class CartLine(BaseModel):
     name: str
     veg_type: str
     spice_level: int
+    allergens: list[str]
     quantity: int
     price: int
     line_total: int

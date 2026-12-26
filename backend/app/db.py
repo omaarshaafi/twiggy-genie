@@ -21,9 +21,15 @@ SessionLocal = sessionmaker(engine, expire_on_commit=False)
 if _sqlite:
 
     @event.listens_for(engine, "connect")
-    def _sqlite_pragmas(connection, _record) -> None:
+    def _sqlite_setup(connection, _record) -> None:
+        connection.isolation_level = None  # Lets the event below start transactions itself.
         connection.execute("PRAGMA foreign_keys=ON")
         connection.execute("PRAGMA journal_mode=WAL")
+
+    @event.listens_for(engine, "begin")
+    def _sqlite_begin(connection) -> None:
+        # Take the write lock first. Two requests then queue, instead of one failing halfway.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
 
 
 @contextmanager
