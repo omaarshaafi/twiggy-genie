@@ -46,6 +46,14 @@ export function ProfileFields({ value, onChange }: { value: ProfileForm; onChang
           ))}
         </div>
       </fieldset>
+      {value.keep_location ? (
+        <p>
+          Delivering to your current location.{" "}
+          <button type="button" className="link" onClick={() => set({ keep_location: false })}>
+            Choose a city and area instead
+          </button>
+        </p>
+      ) : (
       <div className="pair">
         <label>
           City
@@ -64,6 +72,7 @@ export function ProfileFields({ value, onChange }: { value: ProfileForm; onChang
           </select>
         </label>
       </div>
+      )}
       <div className="pair">
         <label>
           House and street

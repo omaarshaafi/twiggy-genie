@@ -75,7 +75,14 @@ class HomeDish(DishOut):
     cuisine: str
 
 
+class HomeCuisine(BaseModel):
+    name: str
+    group: str = Field(description="India, World or More")
+    dish: str = Field(description="A dish to draw beside the name")
+
+
 class Home(BaseModel):
+    cuisines: list[HomeCuisine]
     restaurants: list[HomeRestaurant]
     popular: list[HomeDish]
 

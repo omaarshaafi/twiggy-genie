@@ -4,7 +4,7 @@ Tell Genie what you feel like eating: "something spicy under ₹300 that arrives
 
 **Live:** https://twiggy-genie-z62i.onrender.com (free hosting that sleeps, so the first visit can take a minute)
 
-![The home page: search, 26 cuisines, dishes and restaurants nearby](docs/home.jpg)
+![The home page: search, current location, cuisines and food nearby](docs/home.jpg)
 
 You can browse and order like in any food app, or talk to Genie and hear it answer.
 
@@ -52,6 +52,17 @@ Press "Talk to Genie", or the microphone in the chat. Genie reads its answers al
 
 The browser does this work with the Web Speech API. Chrome and Edge can listen, and other browsers can still type. **Chrome sends the sound to Google to turn it into text.** This server receives only the text, so a spoken "yes" passes the same checks as a typed one.
 
+The browser also sends its other guesses at what you said. The server picks the one made of food and everyday words, so "Hyderabad chicken biryani photo" becomes "for 2". It never swaps in a yes, or a guess that changes an allergy, diet or limit.
+
+### Use your current location
+
+Press "Use my current location" on the home page or in your profile. The browser asks you first.
+
+- Within 6 km of an area this app knows, you see that city's restaurants. Your position is rounded to about 100 metres and saved with your profile.
+- Anywhere else, you see a set of made-up restaurants placed around you. The nearest town is looked up in [a file](backend/data/towns.txt), and your position is not saved.
+
+No outside map service is used. **The restaurants are invented, wherever you are.** Changing place empties the cart, because its restaurant may be out of reach.
+
 ### Connect an assistant
 
 **MCP Inspector**, which needs only Node:
@@ -97,7 +108,7 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --port 8000
 ```
 
-Open http://localhost:8000. The first start creates a SQLite database and loads the restaurants. Or use Docker, which serves cookies for https only, so turn that off for localhost:
+Open http://localhost:8000. The first start creates a SQLite database and loads the restaurants. If you ran an older version, delete `backend/twiggy.db` to get the new menus. Or use Docker, which serves cookies for https only, so turn that off for localhost:
 
 ```bash
 docker build -t genie . && docker run -p 8000:8000 -e SECURE_COOKIES=false genie
@@ -114,7 +125,7 @@ To deploy on Render, create a Blueprint from [render.yaml](render.yaml), or a Do
 
 ```bash
 cd backend
-pytest                                             # 149 tests
+pytest                                             # 194 tests
 python -m evals.run --url http://localhost:8000    # needs the server running
 ```
 
@@ -127,8 +138,8 @@ Run on 26 December 2026 against a local server, read by: rules.
 | Task success | 40 of 40 | 32 of 32 |
 | Constraint violations | 0 | 0 |
 | Tool calls per task | 3.9 | 5.6 |
-| Median latency per message | 164 ms | 130 ms |
-| 95th percentile latency | 380 ms | 672 ms |
+| Median latency per message | 108 ms | 137 ms |
+| 95th percentile latency | 510 ms | 420 ms |
 | Model tokens per task | 0 | 0 |
 | Model cost per task | $0.00000 | $0.00000 |
 
@@ -159,7 +170,15 @@ These and other misses became eval cases or tests. Anything the rules can't read
 
 ## Two menus
 
-The contest dataset has eight cuisines, and no city has all of them. There is no biryani in Bengaluru, for example. So [extra_menu.py](backend/app/extra_menu.py) adds 198 made-up restaurants with 2,850 dishes: 26 cuisines in each of the six cities.
+The contest dataset has eight cuisines, and no city has all of them. There is no biryani in Bengaluru, for example. So [extra_menu.py](backend/app/extra_menu.py) adds 679 made-up restaurants with 9,779 dishes, written in [one text file](backend/data/extra_menu.txt). Every city has all 86 cuisines, and so does the set used for other places.
+
+- **30 from India**, such as Hyderabadi, Mughlai, Punjabi, North Indian, South Indian, Awadhi, Bengali, Chettinad, Kashmiri and Goan.
+- **51 from the rest of the world**, from Afghan to Vietnamese.
+- **5 kinds of food**: momos, healthy, seafood, desserts and beverages.
+
+That is a wide choice, not every cuisine there is. A new one needs only a heading and its dishes in that file.
+
+Who sees what:
 
 - People who sign up, log in or use a demo profile see both menus.
 - Users made by `/api/eval/token` see only the contest dataset, so tests and evals run on the original data, unchanged. Their results therefore say nothing about the added dishes. Separate tests check those: that every city has every cuisine, and that names agree with the declared diet and allergens.
@@ -178,13 +197,14 @@ The contest dataset has eight cuisines, and no city has all of them. There is no
 | G2 | Preference memory | Part. Allergies and diet you mention last for the chat, and "same as last time" repeats an order |
 | G3 | Live order tracking in the chat | Done, by checking every five seconds |
 | Bonus | Voice | Done, in browsers with speech recognition |
+| Extra | Current location, with restaurants nearby | Done, with made-up restaurants |
 | Bonus | Hinglish, group orders, time and weather | Not built |
 
 Known limits:
 
-- On the free host the disk is temporary, so accounts and orders are lost when it restarts, unless `DATABASE_URL` is set. The demo profiles come back by themselves.
+- On the free host the disk is temporary, so accounts and orders are lost when it restarts, unless `DATABASE_URL` is set. The app then says you were signed out and why. The demo profiles come back by themselves.
 - Menus list only seven allergens and no ingredients. Fish isn't one of them, so it is recognised by dish name.
-- Speech recognition can mishear. Genie shows what it heard, and still needs a yes before it orders. It was tested in Chrome on Windows with one recorded sentence, and with stand-ins for the speech engine, but not on phones.
+- Speech recognition can mishear. Genie shows what it heard, and still needs a yes before it orders. Chrome's real recognition was tested on Windows with five phrases read by a computer voice. At first Genie got only one fully right. It now gets all five, but it was fixed using those same five, so this is not an accuracy figure. It has not been tested with real voices or on a phone.
 - The food pictures are drawings made in code from the dish's name, not photos.
 - Deliveries are simulated and run six times faster than real life. No food or money moves.
 
@@ -194,5 +214,5 @@ Known limits:
 |---|---|
 | Building it | Claude Code (Claude Opus 5.6) wrote the code, tests and documents in one long working session, from the contest brief and my decisions on scope and hosting |
 | Checking it | Claude Code ran the tests, evals and browser checks, and wrote the 60 unseen conversations described above |
-| Data | The restaurants, dishes and 40 sample intents came with the brief. They are unchanged. Claude Code made up the 198 extra restaurants and their dishes, prices, allergens and ratings, and test users never see them |
+| Data | The restaurants, dishes and 40 sample intents came with the brief. They are unchanged. Claude Code made up the 679 extra restaurants and their dishes, prices, allergens and ratings, and test users never see them |
 | In the product | With a key set, Groq (`gpt-oss-120b`, then `gpt-oss-20b`) or Gemini reads messages and picks between safe dishes. It never calls a tool, places an order or sees a confirmation id |

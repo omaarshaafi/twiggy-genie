@@ -1,11 +1,11 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { api, type Me, type Persona } from "../api";
+import { api, type Me, type Options, type Persona } from "../api";
 import { NEW_PROFILE, ProfileFields } from "../ProfileFields";
 import { FoodArt } from "../FoodArt";
 import { GenieFace } from "../GenieFace";
 import { allergenName, DIET_NAMES } from "../ui";
 
-export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
+export function WelcomePage({ notice, onSignedIn }: { notice: string; onSignedIn: (me: Me) => void }) {
   const [mode, setMode] = useState<"login" | "signup">("signup");
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [email, setEmail] = useState("");
@@ -13,14 +13,21 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
   const [profile, setProfile] = useState(NEW_PROFILE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => void api<Persona[]>("/api/demo-profiles").then(setPersonas, () => {}), []);
+  const [failed, setFailed] = useState<"demo" | "form">("form"); // Where to show the error
+  const [accountsLast, setAccountsLast] = useState(true);
+  useEffect(() => {
+    api<Persona[]>("/api/demo-profiles").then(setPersonas, () => {});
+    api<Options>("/api/options").then((options) => setAccountsLast(options.accounts_last), () => {});
+  }, []);
 
   async function enter(path: string, body: unknown) {
     setBusy(true);
+    setError("");
     try {
       onSignedIn(await api<Me>(path, "POST", body));
     } catch (e) {
       setError((e as Error).message);
+      setFailed(path.endsWith("/demo") ? "demo" : "form");
       setBusy(false);
     }
   }
@@ -46,6 +53,7 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
         </div>
       </section>
       <main className="page">
+        {notice && <p className="notice" role="status">{notice}</p>}
         <h2>Try it now</h2>
         <p>Start as one of these people. You get your own private copy, with no sign-up.</p>
         <ul className="personas">
@@ -61,6 +69,11 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
             </li>
           ))}
         </ul>
+        {error && failed === "demo" && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <h2>{mode === "login" ? "Log in" : "Or make your own profile"}</h2>
         <form className="form" onSubmit={submit}>
           <div className="pair">
@@ -81,7 +94,13 @@ export function WelcomePage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
             </label>
           </div>
           {mode === "signup" && <ProfileFields value={profile} onChange={setProfile} />}
-          {error && (
+          {!accountsLast && (
+            <p className="muted">
+              This demo runs on a free server that forgets accounts when it restarts. If yours is gone, make it again, or start as one
+              of the people above.
+            </p>
+          )}
+          {error && failed === "form" && (
             <p className="error" role="alert">
               {error}
             </p>

@@ -25,6 +25,9 @@ class Settings:
     static_dir: Path = BACKEND.parent / "frontend" / "dist"
     secure_cookies: bool = os.getenv("SECURE_COOKIES", "false").lower() == "true"
 
+    # False when the database is on a disk that is wiped at every restart, as on the free host.
+    accounts_last: bool = not _database_url().startswith("sqlite:////tmp/")
+
     # Above this many rupees an order needs a second yes.
     second_confirmation_above: int = 2000
     confirmation_minutes: int = 10

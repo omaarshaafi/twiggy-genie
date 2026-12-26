@@ -36,7 +36,7 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const voice = useVoice((text) => void send(text, true));
+  const voice = useVoice((guesses) => void send(guesses[0], guesses));
   const opening = useLocation().state as Opening;
   const go = useNavigate();
 
@@ -57,8 +57,10 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
     else if (opening.listen) voice.listen();
   }, [messages, opening]);
 
-  async function send(text: string, bySpeaking = false) {
+  /** `guesses` is given only for speech: everything the browser thinks was said. */
+  async function send(text: string, guesses: string[] = []) {
     if (!text.trim() || busy) return;
+    const bySpeaking = guesses.length > 0;
     voice.hush();
     setBusy(true);
     setError("");
@@ -67,8 +69,12 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
     const show = () => setMessages((all) => [...all!.slice(0, -1), { ...reply }]);
     setMessages((all) => [...(all ?? []), { role: "user", text }, reply]);
     try {
-      await chat(text, (event) => {
+      await chat(text, guesses, (event) => {
         if (event.type === "done") return;
+        if (event.type === "heard") {
+          setMessages((all) => [...all!.slice(0, -2), { role: "user", text: event.heard }, reply]);
+          return;
+        }
         if (event.type === "cart") {
           if (event.cart) setCart(event.cart);
           return;
@@ -81,17 +87,19 @@ export function ChatPage({ me, orders, setCart, refresh }: Props) {
         }
         show();
       });
-      // After a spoken message, listen for the answer too, so a whole order can be made by talking.
-      if (voice.aloud) voice.speak(aloudText(reply), bySpeaking && !reply.order ? voice.listen : undefined);
-      await refresh();
+      await refresh().catch(() => {}); // The message was handled, so a failed refresh is not its failure.
     } catch (e) {
       setError((e as Error).message);
       if (!reply.text) setMessages((all) => all!.slice(0, -2));
       setDraft(text);
+      return;
     } finally {
       setBusy(false);
       if (!bySpeaking) input.current?.focus();
     }
+    // After a spoken message, listen for the answer too, so a whole order can be made by talking. This comes last,
+    // because words heard while the message above is still being handled would be lost.
+    if (voice.aloud) voice.speak(aloudText(reply), bySpeaking && !reply.order ? voice.listenForAnswer : undefined);
   }
 
   async function startAgain() {

@@ -65,7 +65,7 @@ function piece(name: string): string {
   if (/paneer|tofu/.test(name)) return "#fff1cf";
   if (/prawn|crab|salmon/.test(name)) return "#ff8f62";
   if (/fish|pomfret|macher|squid/.test(name)) return "#f0c58c";
-  if (/mutton|keema|rogan|laal|kosha|beef|pork|kung/.test(name)) return "#7d3a1d";
+  if (/mutton|lamb|duck|keema|rogan|laal|kosha|beef|pork|kung/.test(name)) return "#7d3a1d";
   if (/chicken/.test(name)) return /tikka|hyderabadi|chilli/.test(name) ? "#c94f1c" : "#d98236";
   if (/mushroom/.test(name)) return "#d9bfa0";
   if (/chole|rajma|kadala|dal|pappu/.test(name)) return "#c98a35";
@@ -96,7 +96,7 @@ const curry: Draw = (name, roll) => (
   </Bowl>
 );
 const rice: Draw = (name, roll) => {
-  const biryani = /biryani|mandi|pulao/.test(name);
+  const biryani = /biryani|mandi|pulao|paella|plov|jollof|jambalaya|polo /.test(name);
   const base = biryani ? "#f4cf7a" : /schezwan|kimchi|bisi/.test(name) ? "#e58a3e" : /lemon|pulihora|pineapple/.test(name) ? "#f7d64f" : "#f8ecd2";
   const grains = biryani ? ["#fff6dc", "#f7a928", "#fbe3a0"] : ["#fff", "#fff6dc", "#efd9a6"];
   return (
@@ -111,7 +111,7 @@ const rice: Draw = (name, roll) => {
 };
 const noodles: Draw = (name, roll) => {
   const colour = /pasta|alfredo/.test(name) ? "#f6dfa0" : /schezwan|chilli|tteok/.test(name) ? "#e2873a" : "#edb95a";
-  const soup = /ramen|thukpa/.test(name);
+  const soup = /ramen|thukpa|pho$|laksa|khow suey|thenthuk/.test(name);
   return (
     <Bowl rim={soup ? "#2f2a33" : "#fff"} fill={soup ? "#c9763a" : colour}>
       {range(9).map((i) => {
@@ -427,7 +427,7 @@ const icecream: Draw = (name) => {
   );
 };
 const drink: Draw = (name) => {
-  if (/chai|coffee$|cappuccino/.test(name) && !/cold/.test(name)) {
+  if (/chai|coffee$|cappuccino|tea$|tarik|kahwa|flat white/.test(name) && !/cold/.test(name)) {
     return (
       <>
         <ellipse cx="58" cy="98" rx="44" ry="8" fill="#000" opacity=".1" />
@@ -435,7 +435,7 @@ const drink: Draw = (name) => {
         <path d="M88 58q18-2 16 12t-22 12" fill="none" stroke="#fff" strokeWidth="7" />
         <path d="M24 50h68q0 42-34 42T24 50z" fill="#fff" />
         <ellipse cx="58" cy="50" rx="34" ry="9" fill="#f4e6d8" />
-        <ellipse cx="58" cy="51" rx="29" ry="6.500" fill={/chai/.test(name) ? "#c98142" : "#7a4523"} />
+        <ellipse cx="58" cy="51" rx="29" ry="6.500" fill={/chai|tea|tarik|kahwa/.test(name) ? "#c98142" : "#7a4523"} />
         <path d="M46 34q-6-7 0-13t0-13M66 34q-6-7 0-13t0-13" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
       </>
     );
@@ -464,33 +464,34 @@ const omelette: Draw = (_, roll) => (
 
 /** The first match wins, so the more exact words come first. */
 const KINDS: [RegExp, Draw, string][] = [
-  [/thali|meals|churma/, thali, "#ffe3c2"],
-  [/burger/, burger, "#ffe0b5"],
-  [/pizza/, pizza, "#ffd9c4"],
-  [/momos|gyoza|dumpling/, momos, "#ffe1cf"],
-  [/sushi|kimbap/, sushi, "#e4eedd"],
-  [/ice cream|kulfi/, icecream, "#ffd8dc"],
+  [/thali|meals|churma|platter|bandeja|nasi lemak/, thali, "#ffe3c2"],
+  [/burger|bun maska/, burger, "#ffe0b5"],
+  [/pizza|pide$|lahmacun|flammkuchen|khachapuri|langos/, pizza, "#ffd9c4"],
+  [/momos|gyoza|dumpling|mantu|manti|ashak|khinkali|pelmeni|pierogi|kopytka|buuz|tingmo/, momos, "#ffe1cf"],
+  [/sushi|kimbap|vine leaves|gravlax/, sushi, "#e4eedd"],
+  [/ice cream|kulfi|shave ice|halo halo|kachang/, icecream, "#ffd8dc"],
   [/waffle/, waffle, "#ffe6c0"],
-  [/cake|brownie|tiramisu/, cake, "#ffd9da"],
-  [/chai|coffee|cappuccino|lassi|buttermilk|soda|mojito|water$|juice|milkshake|cola/, drink, "#ffe2b8"],
-  [/jamun|rasmalai|rasgulla|ladoo|katli|halwa|jalebi|churros|baklava|kunafa|sandesh|poli|chikki|ghevar|payasam|shrikhand|doi|sticky/, sweet, "#ffdfd2"],
-  [/fruit|smoothie|custard/, fruit, "#ffe6d9"],
-  [/taco|nachos|quesadilla|guacamole/, taco, "#ffe7b0"],
-  [/fries|banana chips/, fries, "#ffe3b0"],
-  [/roll|wrap|burrito$|shawarma$|hot dog|corn dog|churro/, roll_, "#ffe5c8"],
-  [/sandwich|toast|garlic bread/, sandwich, "#ffe9c4"],
+  [/potato pancakes|cabbage rolls|tea leaf/, salad, "#e3f0d0"],
+  [/cake|brownie|tiramisu|pudding$|moussaka|poda$|pavlova|cornbread/, cake, "#ffd9da"],
+  [/chai|coffee|cappuccino|lassi|buttermilk|soda|mojito|water$|juice|milkshake|cola$|tea$|lemonade|tarik|kahwa|flat white|jigarthanda/, drink, "#ffe2b8"],
+  [/jamun|rasmalai|rasgulla|ladoo|katli|halwa|jalebi|churros|baklava|kunafa|sandesh|poli$|chikki|ghevar|payasam|shrikhand|doi$|sticky|meetha|tukda|phirni|firni|pinni|mysore pak|peda|garijalu|zarda|malpua|thekua|khaja$|rasabali|pitha|kheer|mithai|mawa bati|delight|brulee|macarons|chomchom|basbousa|om ali|brigadeiro|con leche|flan$|watalappan|gajrela|alfajores|loukoumades|puff puff|beignets|paczki|nata$|custard|eclair|cinnamon bun|sakkarai/, sweet, "#ffdfd2"],
+  [/fruit|smoothie|acai|pineapple$|plantain/, fruit, "#ffe6d9"],
+  [/taco|nachos|quesadilla|guacamole|empanadas|arepas|patty|curry puff/, taco, "#ffe7b0"],
+  [/fries|banana chips|fish chips|bravas/, fries, "#ffe3b0"],
+  [/roll|wrap|burrito$|shawarma$|hot dog|corn dog|churro|gyros|doner|banh mi|lumpia|bratwurst|currywurst|boerewors|choripan|strudel|crepe|blini|croquettes|souvlaki/, roll_, "#ffe5c8"],
+  [/sandwich|toast|garlic bread|croque|rarebit|smorrebrod|croissant|pastry|scones|po boy|seyal bread|bunny chow|halloumi|con tomate|sheermal|pan de|quiche|pie$|hawawshi/, sandwich, "#ffe9c4"],
   [/vada pav|pav bhaji|misal/, curry, "#ffdfc0"],
-  [/dosa|uttapam/, dosa, "#dff0cf"],
-  [/idli|medu vada|dahi vada|appam|puttu/, idli, "#dff0cf"],
-  [/omelette/, omelette, "#fff0c0"],
-  [/biryani|rice|pulao|khichdi|mandi|bibimbap|pongal|bisi|poha|upma|risotto/, rice, "#ffe2bd"],
-  [/noodles|pasta|ramen|thukpa|pad thai|lasagna|tteokbokki/, noodles, "#ffe0c4"],
-  [/salad|buddha|quinoa|bowl|hummus|falafel/, salad, "#e3f0d0"],
-  [/puri|chaat|bhel/, puri, "#ffecc2"],
-  [/samosa|kachori/, samosa, "#ffe8c6"],
-  [/kebab|tikka$|malai tikka|al faham|cafreal|steak/, kebab, "#ffdcc6"],
-  [/naan|roti|parotta|paratha|bhature|kulche|thepla|thalipeeth|bhakar|puri$/, bread, "#ffe9cd"],
-  [/fry|fried|wings|manchurian|chilli|65|dhokla|khandvi|handvo|pakora|tempura|fingers|chips|dabeli|potato|bucket|dragon|roast|tandoori|kung pao|vada|fafda|peppers|spring/, fried, "#ffe0bd"],
+  [/dosa|uttapam|pathrode|sarva pindi/, dosa, "#dff0cf"],
+  [/idli|medu vada|maddur vada|dahi vada|dahi bara|appam|puttu|hoppers|paniyaram|newari bara|moi moi|litti|bafla|siddu|ragi mudde/, idli, "#dff0cf"],
+  [/omelette|egg scramble|bhurji|shakshuka|par eedu|breakfast/, omelette, "#fff0c0"],
+  [/biryani|rice|pulao|khichdi|mandi$|bibimbap|pongal|bisi|poha|upma|risotto|paella|jambalaya|plov|polo |polao|khichuri|jollof|bath$|chawal|nasi goreng|bhata|kasha|koshari|couscous|chaufa|pilaf|con pollo/, rice, "#ffe2bd"],
+  [/noodles|pasta|ramen|thukpa|pad thai|lasagna|tteokbokki|pho$|laksa|khow suey|mie goreng|mee goreng|kway teow|thenthuk|laphing|spaetzle|bun cha|stroganoff/, noodles, "#ffe0c4"],
+  [/salad|buddha|quinoa|bowl|hummus|falafel|ceviche|sauerkraut|greens|singju|tabbouleh/, salad, "#e3f0d0"],
+  [/pani puri|sev puri|bhel|dahi puri|chaat|fuchka/, puri, "#ffecc2"],
+  [/samosa|kachori|samsa|sambusa|spanakopita|pirozhki|lukhmi|pastilla|shapale|khuushuur|patties|biscuit/, samosa, "#ffe8c6"],
+  [/kebab|tikka$|malai tikka|al faham|cafreal|steak|satay|sekuwa|shashlik|suya|skewers|pahadi chicken|inasal|lamb chops|churrasco/, kebab, "#ffdcc6"],
+  [/naan|roti|parotta|paratha|bhature|kulch|thepla|thalipeeth|bhakar|puri$|bread|koki|babru|bolani|injera|pita|pakwan|canai|pretzel/, bread, "#ffe9cd"],
+  [/fry|fried|wings|manchurian|chilli|65|dhokla|khandvi|handvo|pakora|tempura|fingers|chips|dabeli|potato|bucket|dragon|roast|tandoori|kung pao|vada|fafda|peppers|spring|schnitzel|cordon|kiev|milanesa|coxinha|akara|pisang|fritters|bhaja|tostones|patacones|baje|buns|kees|aloo tuk|sakinalu|cheese bites|farcha|meatballs|adobo|peri peri|jerk|squid|bara$/, fried, "#ffe0bd"],
 ];
 
 export const FoodArt = memo(function FoodArt({ name }: { name: string }) {

@@ -4,6 +4,7 @@ A model can ask for anything. These functions decide.
 """
 
 import re
+from functools import lru_cache
 
 from app.models import Dish, User
 
@@ -53,9 +54,13 @@ def normalise_allergens(values: list[str]) -> list[str]:
     return sorted(found)
 
 
+@lru_cache(maxsize=4096)
+def _implied_by(name: str) -> frozenset[str]:
+    return frozenset(tag for tag, pattern in _NAME_IMPLIES.items() if re.search(pattern, name, re.I))
+
+
 def allergens_in(dish: Dish) -> set[str]:
-    implied = {tag for tag, pattern in _NAME_IMPLIES.items() if re.search(pattern, dish.name, re.I)}
-    return set(dish.allergens) | implied
+    return _implied_by(dish.name) | set(dish.allergens)
 
 
 def diet_allows(diet: str, dish: Dish) -> bool:

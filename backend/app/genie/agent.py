@@ -395,7 +395,9 @@ class Turn:
         covered = {place: sum(place in dishes for dishes in by_place) for place in places}
         old, old_names = self.state.get("cart_place"), self.state.get("cart_names") or []
         soonest = {p: min(dishes[p]["eta_minutes"] for dishes in by_place if p in dishes) for p in places}
-        place = max(places, key=lambda p: (covered[p], p == old, -soonest[p], p))
+        # Given a choice, keep the butter chicken and lose the naan.
+        mains = {p: sum(p in dishes and is_meal(dishes[p]["name"], "") for dishes in by_place) for p in places}
+        place = max(places, key=lambda p: (covered[p], p == old, mains[p], -soonest[p], p))
         cart, missing = None, []
         for item, dishes in zip(r.items, by_place, strict=True):
             if place in dishes:

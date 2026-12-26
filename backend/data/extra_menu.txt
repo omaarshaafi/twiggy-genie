@@ -1,0 +1,1171 @@
+// The restaurants added beside the contest's dataset. See app/extra_menu.py.
+// Each heading is: cuisine | group | first words of its restaurants' names
+// Each dish is: name | v veg, e egg, n non-veg | spice 0 to 5 | rupees | minutes to cook | allergens | j if Jain-friendly
+// Allergens: d dairy, e egg, f fish, g gluten, h shellfish, p peanut, s soy, t tree nut
+
+# Biryani | India | Nawab Handi, Dum Junction, Zafran Pot
+Chicken Dum Biryani|n|3|289|22|d
+Hyderabadi Chicken Biryani|n|4|319|24|d
+Chicken Tikka Biryani|n|3|339|24|d
+Lucknowi Chicken Biryani|n|2|329|25|dt
+Kolkata Chicken Biryani|n|2|309|24|de
+Mutton Biryani|n|3|399|28|d
+Mutton Keema Biryani|n|4|379|27|d
+Egg Biryani|e|3|229|20|de
+Prawn Biryani|n|3|399|25|dh
+Fish Biryani|n|3|379|25|df
+Paneer Biryani|v|3|269|21|d
+Veg Dum Biryani|v|2|219|20|d
+Mushroom Biryani|v|3|239|20|d
+Boondi Raita|v|0|69|5|d|j
+
+# North Indian | India | Tandoor Tales, Dilli Rasoi
+Butter Chicken|n|2|329|22|dt
+Chicken Tikka Masala|n|3|319|22|dt
+Kadai Chicken|n|4|309|21|d
+Tandoori Chicken|n|3|349|25|d
+Mutton Rogan Josh|n|4|399|28|d
+Paneer Tikka|v|3|259|18|d
+Paneer Butter Masala|v|2|269|18|dt
+Palak Paneer|v|2|249|17|d
+Dal Makhani|v|1|219|16|d
+Dal Tadka|v|2|179|14|
+Chole Bhature|v|3|169|15|dg
+Rajma Chawal|v|2|159|13|
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Aloo Gobi|v|2|169|14|
+Bhindi Masala|v|2|179|14|
+Matar Paneer|v|2|229|16|d
+Kadai Paneer|v|3|259|17|d
+Paneer Lababdar|v|2|279|18|dt
+Mix Veg Curry|v|2|189|15|d
+Jeera Aloo|v|2|139|11|
+Jeera Rice|v|0|129|11|d
+Veg Pulao|v|1|169|14|d
+Methi Chicken|n|3|309|21|d
+North Indian Thali|v|2|259|17|dg
+
+# South Indian | India | Filter Kaapi House, Plantain Leaf Tiffins
+Masala Dosa|v|2|119|12|
+Mysore Masala Dosa|v|3|139|13|
+Rava Dosa|v|1|129|13|g
+Ghee Podi Idli|v|3|109|9|d
+Idli Sambar|v|2|89|8|
+Medu Vada|v|2|89|9|
+Onion Uttapam|v|2|129|13|
+Ven Pongal|v|1|119|11|dt
+Bisi Bele Bath|v|3|139|13|dp
+Curd Rice|v|0|99|7|d
+Chicken Chettinad|n|4|289|22|
+Kerala Parotta|v|0|49|9|g|j
+Plain Dosa|v|1|89|10|
+Paneer Dosa|v|2|149|13|d
+Podi Dosa|v|3|119|12|
+Set Dosa|v|1|109|11|
+Rava Upma|v|1|89|9|gt
+Lemon Rice|v|1|119|9|p
+Tamarind Rice|v|2|119|9|p
+Coconut Rice|v|1|119|9|t
+Sambar Rice|v|2|129|11|
+South Indian Thali|v|2|199|15|d
+Madras Chicken Curry|n|4|279|21|
+
+# Andhra | India | Guntur Ghati
+Andhra Chicken Fry|n|5|289|21|
+Gongura Chicken|n|4|299|22|
+Gongura Mutton|n|4|379|27|
+Andhra Prawn Curry|n|4|369|21|h
+Andhra Fish Pulusu|n|4|329|21|f
+Andhra Veg Meals|v|4|199|14|d
+Gutti Vankaya Curry|v|3|189|16|p
+Tomato Pappu|v|2|149|13|
+Pulihora Rice|v|2|129|10|p
+Pesarattu Dosa|v|2|109|12|
+
+# Kerala | India | Malabar Coast
+Malabar Chicken Biryani|n|3|309|24|dt
+Kerala Fish Curry|n|4|329|21|f
+Fish Pollichathu|n|3|389|24|f
+Prawn Moilee|n|2|379|20|h
+Kerala Chicken Stew|n|1|269|20|
+Kerala Chicken Roast|n|4|289|22|
+Appam Egg Roast|e|2|189|15|e
+Appam Vegetable Stew|v|1|179|15|
+Puttu Kadala Curry|v|2|149|13|
+Kerala Parotta|v|0|49|9|g|j
+Banana Chips|v|0|89|4||j
+Ada Pradhaman Payasam|v|0|119|8|t|j
+
+# Bengali | India | Howrah Heshel
+Mutton Kosha|n|4|389|27|
+Macher Jhol Fish Curry|n|3|319|20|f
+Chingri Malai Prawn Curry|n|2|389|21|h
+Bengali Fish Fry|n|2|219|15|efg
+Kolkata Chicken Biryani|n|2|299|24|de
+Kolkata Egg Roll|e|2|99|9|eg
+Luchi Aloo Dum|v|2|149|14|g
+Cholar Dal|v|1|149|14|
+Mishti Doi|v|0|79|4|d|j
+Rasgulla|v|0|79|4|d|j
+Sandesh|v|0|99|4|dt|j
+
+# Gujarati | India | Amdavadi Swad
+Gujarati Thali|v|2|279|17|dgp
+Jain Gujarati Thali|v|1|289|17|dg|j
+Khaman Dhokla|v|1|99|8||j
+Methi Thepla|v|2|109|9|dg|j
+Handvo|v|2|129|12|d
+Undhiyu|v|2|199|17|p
+Khandvi|v|1|119|9|d|j
+Dal Dhokli|v|2|159|15|gp
+Fafda Jalebi|v|1|119|9|g|j
+Kesar Shrikhand|v|0|109|4|dt|j
+
+# Rajasthani | India | Marwar Mahal
+Dal Baati Churma|v|2|249|19|dg
+Rajasthani Thali|v|3|299|18|dg
+Gatte Curry|v|3|199|16|d
+Ker Sangri|v|3|209|15|
+Pyaaz Kachori|v|3|79|8|g
+Mirchi Vada|v|4|79|8|
+Laal Maas Mutton|n|5|419|28|d
+Rajasthani Chicken Curry|n|4|309|22|d
+Bajra Roti|v|0|39|7||j
+Ghevar|v|0|149|5|dgt|j
+
+# Maharashtrian | India | Kolhapuri Katta
+Misal Pav|v|4|109|9|g
+Vada Pav|v|3|49|6|gp
+Pav Bhaji|v|3|139|11|dg
+Kolhapuri Chicken|n|5|299|22|t
+Mutton Sukka|n|4|389|27|
+Malvani Fish Thali|n|3|349|21|dfg
+Sabudana Khichdi|v|2|119|10|p
+Kanda Poha|v|1|79|8|p
+Zunka Bhakar|v|3|129|12|
+Thalipeeth|v|2|119|12|dg
+Puran Poli|v|0|99|10|dg|j
+
+# Goan | India | Panjim Kitchen
+Goan Fish Curry|n|4|329|21|f
+Goan Prawn Curry|n|4|379|21|h
+Goan Crab Curry|n|4|429|24|h
+Chicken Xacuti|n|4|309|22|
+Chicken Cafreal|n|3|309|21|
+Pork Vindaloo|n|4|359|25|
+Recheado Fish Fry|n|4|329|18|f
+Mushroom Xacuti|v|3|229|17|
+Goan Veg Pulao|v|1|179|15|
+Bebinca Cake|e|0|149|4|deg
+
+# Chinese | World | Wok Street, Golden Dragon Wok
+Chicken Hakka Noodles|n|2|219|14|egs
+Veg Hakka Noodles|v|2|179|13|gs
+Schezwan Chicken Noodles|n|4|239|14|egs
+Chicken Fried Rice|n|2|219|13|es
+Veg Fried Rice|v|1|169|12|s
+Egg Fried Rice|e|1|189|12|es
+Chilli Chicken|n|4|249|15|egs
+Chicken Manchurian|n|3|249|15|egs
+Dragon Chicken|n|4|269|16|gst
+Kung Pao Chicken|n|4|279|16|ps
+Gobi Manchurian|v|3|189|14|gs
+Honey Chilli Potato|v|3|179|13|gs
+Chilli Paneer|v|3|229|14|dgs
+Veg Spring Rolls|v|1|149|11|gs
+Veg Manchow Soup|v|3|119|9|gs
+
+# Momos | More | Himalayan Steamer
+Chicken Steamed Momos|n|1|149|12|gs
+Chicken Fried Momos|n|2|169|13|gs
+Chicken Chilli Momos|n|4|189|14|gs
+Tandoori Chicken Momos|n|3|199|15|dg
+Veg Steamed Momos|v|1|119|12|gs
+Veg Fried Momos|v|2|139|13|gs
+Paneer Momos|v|2|149|13|dgs
+Chicken Thukpa|n|2|199|14|gs
+Veg Thukpa|v|2|169|13|gs
+
+# Italian | World | Napoli Oven, Basil Trattoria
+Margherita Pizza|v|0|249|15|dg
+Farmhouse Pizza|v|1|319|16|dg
+Paneer Tikka Pizza|v|3|349|17|dg
+Mushroom Pizza|v|1|309|16|dg
+Chicken Tikka Pizza|n|3|379|17|dg
+BBQ Chicken Pizza|n|2|389|17|dgs
+Chicken Pepperoni Pizza|n|2|399|17|dg
+Penne Arrabbiata Pasta|v|3|259|14|g
+Alfredo Pasta|v|0|279|14|dg
+Chicken Alfredo Pasta|n|1|329|16|dg
+Veg Lasagna|v|1|319|19|dg
+Garlic Bread|v|0|129|8|dg
+Tiramisu|e|0|219|4|deg
+
+# American | World | Smash Burger Garage, Route Sixty Diner
+Classic Chicken Burger|n|1|179|12|deg
+Crispy Chicken Burger|n|2|199|13|eg
+Spicy Chicken Burger|n|4|209|13|eg
+Mutton Burger|n|2|259|15|deg
+Veg Burger|v|1|139|11|dg
+Aloo Tikki Burger|v|2|99|10|g
+Paneer Cheese Burger|v|2|179|12|dg
+Fried Chicken Bucket|n|2|399|18|eg
+Chicken Wings|n|4|249|15|gs
+Chicken Club Sandwich|n|1|219|10|deg
+Grilled Cheese Sandwich|v|0|149|9|dg
+Chicken Hot Dog|n|1|169|10|g
+French Fries|v|0|109|8|
+Loaded Cheese Fries|v|2|169|10|d
+
+# Mexican | World | Casa Jalapeno
+Chicken Tacos|n|3|239|12|g
+Bean Tacos|v|2|199|11|
+Chicken Burrito|n|3|269|13|dg
+Paneer Burrito|v|3|249|13|dg
+Mexican Burrito Bowl|v|2|259|12|d
+Chicken Quesadilla|n|2|259|13|dg
+Cheese Quesadilla|v|1|219|12|dg
+Loaded Nachos|v|2|199|9|d
+Chicken Nachos|n|3|249|10|d
+Guacamole Chips|v|1|199|7|
+Churros|e|0|159|9|deg
+
+# Arabian | World | Souk Grill
+Chicken Shawarma|n|2|149|10|eg
+Chicken Shawarma Plate|n|2|249|13|eg
+Paneer Shawarma|v|2|149|10|dg
+Chicken Mandi|n|2|329|24|t
+Mutton Mandi|n|2|429|28|t
+Al Faham Chicken|n|3|339|24|d
+Falafel Wrap|v|1|149|11|g
+Falafel Hummus Plate|v|1|229|12|g
+Hummus Pita|v|0|179|8|g
+Fattoush Salad|v|0|169|8|g
+Baklava|v|0|179|4|dgt|j
+Kunafa|v|0|229|9|dgt|j
+
+# Thai | World | Bangkok Basil
+Thai Green Curry Chicken|n|3|339|18|fh
+Thai Green Curry Vegetable|v|3|289|16|
+Thai Red Curry Prawn|n|4|389|18|fh
+Pad Thai Chicken|n|2|319|15|efps
+Pad Thai Tofu|v|2|289|14|ps
+Thai Basil Chicken|n|4|309|15|fs
+Tom Yum Prawn Soup|n|3|249|12|fh
+Tom Yum Mushroom Soup|v|3|199|11|
+Papaya Salad|v|3|179|8|p
+Thai Pineapple Fried Rice|v|1|249|13|st
+Mango Sticky Rice|v|0|199|7|
+
+# Japanese | World | Sakura Bento
+Salmon Sushi|n|0|399|15|fs
+Avocado Cucumber Sushi|v|0|299|13|s
+Prawn Tempura|n|1|389|15|egh
+Vegetable Tempura|v|1|279|14|g
+Chicken Ramen|n|2|349|17|egs
+Miso Vegetable Ramen|v|1|299|16|gs
+Chicken Teriyaki Bowl|n|1|329|15|gs
+Chicken Katsu Curry|n|2|359|18|egs
+Tofu Teriyaki Bowl|v|1|289|14|gs
+Chicken Gyoza|n|1|229|12|gs
+Matcha Ice Cream|v|0|159|3|d|j
+
+# Korean | World | Seoul Bowl
+Korean Fried Chicken|n|4|319|18|gs
+Chicken Bibimbap|n|3|329|15|es
+Vegetable Bibimbap|v|3|279|14|s
+Tteokbokki|v|4|259|13|gs
+Vegetable Kimbap|v|1|219|12|s
+Chicken Kimbap|n|1|249|12|es
+Kimchi Fried Rice|e|3|259|13|efs
+Japchae Noodles|v|1|249|14|s
+Korean Egg Ramen|e|4|239|11|egs
+Korean Corn Dog|v|1|159|10|dg
+
+# Continental | World | The Copper Pan
+Grilled Chicken Steak|n|1|369|20|d
+Roast Chicken|n|1|389|25|d
+Chicken Stroganoff|n|1|349|19|d
+Fish Chips|n|0|349|17|fg
+Lemon Butter Grilled Fish|n|1|399|19|df
+Mushroom Risotto|v|0|319|19|d
+Veg Au Gratin|v|0|289|18|dg
+Stuffed Bell Peppers|v|1|269|17|d
+Creamy Mushroom Soup|v|0|169|10|dg
+Caesar Salad|n|0|259|9|defg
+
+# Kebabs | India | Awadhi Seekh
+Chicken Seekh Kebab|n|3|249|17|
+Mutton Seekh Kebab|n|3|299|18|
+Galouti Kebab|n|2|339|19|dt
+Chicken Malai Tikka|n|1|289|18|dt
+Chicken Reshmi Kebab|n|1|289|18|de
+Fish Tikka|n|3|339|17|df
+Hara Bhara Kebab|v|2|189|14|
+Soya Chaap Tikka|v|3|219|16|dgs
+Chicken Kathi Roll|n|3|159|11|eg
+Paneer Kathi Roll|v|3|149|11|dg
+Egg Roll|e|2|99|9|eg
+Rumali Roti|v|0|39|6|g|j
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Street Food | India | Chaat Chowk
+Pani Puri|v|3|69|5|g
+Dahi Puri|v|2|89|6|dg
+Sev Puri|v|3|79|6|g
+Bhel Puri|v|2|79|5|gp
+Samosa|v|2|49|6|g
+Dahi Vada|v|1|99|6|d
+Aloo Tikki Chaat|v|3|89|8|d
+Pav Bhaji|v|3|139|11|dg
+Vada Pav|v|3|49|6|gp
+Chole Kulche|v|3|119|9|g
+Bread Pakora|v|2|59|8|g
+Jalebi|v|0|79|6|g|j
+
+# Healthy | More | Green Bowl Co
+Grilled Chicken Salad|n|1|279|12|
+Chicken Rice Bowl|n|2|289|14|
+Egg White Omelette|e|1|159|9|e
+Quinoa Salad|v|1|259|10|
+Paneer Salad|v|1|239|10|d
+Buddha Bowl|v|1|279|12|st
+Sprouts Salad|v|1|149|7|
+Oats Smoothie Bowl|v|0|199|6|dg
+Fruit Bowl|v|0|149|5||j
+Avocado Toast|v|0|229|8|g
+Clear Vegetable Soup|v|1|129|9|
+
+# Seafood | More | Fisherman Wharf
+Fish Fry|n|3|279|16|f
+Fish Curry|n|3|299|19|f
+Pomfret Tawa Fry|n|3|429|20|f
+Grilled Salmon|n|1|549|19|f
+Fish Fingers|n|1|249|13|efg
+Prawn Curry|n|3|349|19|h
+Butter Garlic Prawn|n|2|399|17|dh
+Prawn Fried Rice|n|2|289|14|ehs
+Crab Masala|n|4|449|24|h
+Squid Pepper Fry|n|3|329|15|h
+Lemon Rice|v|1|129|9|p
+
+# Desserts | More | Mithai Mandir, Cake Quarter
+Gulab Jamun|v|0|89|4|dg|j
+Rasmalai|v|0|119|4|dt|j
+Gajar Halwa|v|0|129|6|dt
+Kesar Pista Kulfi|v|0|99|3|dt|j
+Kaju Katli|v|0|199|3|t|j
+Motichoor Ladoo|v|0|99|3|dt|j
+Chocolate Truffle Cake|e|0|179|4|deg
+Red Velvet Cake|e|0|189|4|deg
+Blueberry Cheesecake|e|0|229|4|deg
+Chocolate Brownie|e|0|139|4|deg
+Choco Lava Cake|e|0|149|9|deg
+Belgian Waffle|e|0|189|9|deg
+Vanilla Ice Cream|v|0|89|3|d|j
+Mango Ice Cream|v|0|99|3|d|j
+
+# Beverages | More | Chai Tapri
+Masala Chai|v|0|39|5|d
+Filter Coffee|v|0|59|5|d|j
+Cappuccino|v|0|139|6|d|j
+Cold Coffee|v|0|149|5|d|j
+Mango Lassi|v|0|99|4|d|j
+Rose Lassi|v|0|89|4|d|j
+Masala Buttermilk|v|1|49|3|d
+Fresh Lime Soda|v|0|69|3||j
+Virgin Mojito|v|0|129|4||j
+Tender Coconut Water|v|0|79|2||j
+Watermelon Juice|v|0|99|4||j
+Orange Juice|v|0|119|4||j
+Strawberry Milkshake|v|0|159|5|d|j
+Cola|v|0|59|2||j
+
+# Hyderabadi | India | Golconda Daawat, Deccan Dastarkhwan
+Hyderabadi Chicken Dum Biryani|n|4|319|24|d
+Hyderabadi Mutton Dum Biryani|n|4|409|28|d
+Hyderabadi Egg Biryani|e|3|249|20|de
+Hyderabadi Veg Biryani|v|3|239|20|d
+Mutton Haleem|n|3|299|26|dgt
+Chicken Haleem|n|3|259|24|dgt
+Hyderabadi Mutton Marag|n|2|289|26|dt
+Dum Ka Murgh Chicken|n|3|329|24|dt
+Pathar Ka Gosht Mutton|n|3|399|28|t
+Chicken 65|n|4|249|15|deg
+Mirchi Ka Salan|v|3|159|14|pt
+Bagara Baingan|v|3|199|17|pt
+Bagara Rice|v|1|149|13|dt
+Khatti Dal|v|2|159|14|
+Lukhmi Mutton|n|2|129|10|dg
+Sheermal|v|0|69|8|dg
+Double Ka Meetha|v|0|129|6|dgt
+Qubani Ka Meetha|v|0|139|5|dt
+Osmania Biscuit|v|0|59|3|dg
+Irani Chai|v|0|49|5|d
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Mughlai | India | Shahi Rakab, Zaika Mahal
+Chicken Korma|n|2|319|23|dt
+Mutton Korma|n|2|399|28|dt
+Murgh Musallam Chicken|n|3|449|30|det
+Chicken Changezi|n|3|329|23|dt
+Chicken Rezala|n|2|319|23|dt
+Mutton Nihari|n|3|379|28|dg
+Mutton Yakhni Pulao|n|2|369|27|d
+Mughlai Chicken Biryani|n|2|329|25|dt
+Mughlai Paratha|e|2|149|13|deg
+Shahi Paneer|v|1|279|18|dt
+Paneer Pasanda|v|2|289|19|dt
+Navratan Korma|v|1|259|18|dt
+Malai Kofta|v|1|269|19|dgt
+Rumali Roti|v|0|39|6|g|j
+Shahi Tukda|v|0|139|6|dgt
+Phirni|v|0|99|4|dt|j
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Punjabi | India | Pind Da Chulha, Amritsar Junction
+Punjabi Butter Chicken|n|2|329|22|dt
+Punjabi Chicken Curry|n|3|289|21|
+Tawa Chicken|n|4|309|20|d
+Punjabi Mutton Curry|n|4|389|27|
+Amritsari Fish Fry|n|3|299|16|fg
+Sarson Ka Saag Makki Roti|v|2|199|16|d
+Amritsari Kulcha|v|2|129|12|dg
+Punjabi Chole Bhature|v|3|149|14|dg
+Pindi Chole|v|3|169|14|
+Punjabi Kadhi Pakora|v|2|169|15|d
+Punjabi Rajma Chawal|v|2|159|13|
+Dal Makhani|v|1|219|16|d
+Paneer Bhurji|v|3|229|13|d
+Baingan Bharta|v|2|179|16|
+Aloo Paratha|v|2|99|11|dg
+Gobi Paratha|v|2|99|11|dg
+Paneer Paratha|v|2|129|12|dg
+Lachha Paratha|v|0|59|9|dg
+Punjabi Thali|v|2|269|17|dg
+Pinni|v|0|99|4|dgt
+Punjabi Lassi|v|0|99|4|d|j
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Tamil | India | Karaikudi Virundhu
+Chettinad Chicken Curry|n|4|289|22|
+Chettinad Mutton Curry|n|4|379|27|
+Chettinad Egg Curry|e|4|189|15|e
+Chettinad Prawn Masala|n|4|369|20|h
+Nattu Kozhi Kuzhambu Chicken|n|4|329|24|
+Dindigul Mutton Biryani|n|4|379|27|d
+Ambur Chicken Biryani|n|3|299|24|d
+Chicken Kothu Parotta|n|4|219|14|eg
+Veg Kothu Parotta|v|3|179|13|g
+Meen Kuzhambu Fish Curry|n|4|319|20|f
+Chettinad Mushroom Masala|v|3|219|15|
+Kuzhi Paniyaram|v|2|109|10|
+Idiyappam Vegetable Kurma|v|2|139|12|t
+Vatha Kuzhambu Rice|v|3|139|13|
+Tamil Veg Meals|v|2|189|14|d
+Sakkarai Pongal|v|0|99|6|dt|j
+Jigarthanda|v|0|129|5|dt
+
+# Karnataka | India | Mysuru Mane
+Davanagere Benne Dosa|v|2|119|12|d
+Mysore Masala Dosa|v|3|139|13|
+Bisi Bele Bath|v|3|139|13|dp
+Chow Chow Bath|v|1|119|10|dgt
+Khara Bath|v|2|89|9|gt
+Akki Roti|v|2|109|11|
+Jolada Roti Yennegai|v|3|169|15|p
+Ragi Mudde Soppu Saaru|v|3|139|13|
+Vangi Bath|v|2|129|12|p
+Maddur Vada|v|2|79|9|g
+Mangalore Buns|v|0|79|8|dg
+Donne Chicken Biryani|n|3|269|22|d
+Naati Chicken Saaru|n|4|299|23|
+Karnataka Veg Meals|v|2|189|14|d
+Mysore Pak|v|0|99|3|d|j
+Dharwad Peda|v|0|99|3|d|j
+
+# Mangalorean | India | Kudla Kitchen
+Chicken Ghee Roast|n|4|339|21|d
+Kori Rotti Chicken|n|4|299|21|
+Mangalorean Chicken Sukka|n|4|299|21|
+Mangalorean Fish Curry|n|4|329|20|f
+Rava Fried Fish|n|3|319|16|fg
+Prawn Ghee Roast|n|4|399|19|dh
+Mangalorean Crab Sukka|n|4|429|24|h
+Mushroom Ghee Roast|v|4|239|16|d
+Neer Dosa|v|0|99|10|
+Goli Baje|v|1|79|8|dg
+Pathrode|v|2|119|13|
+Kadale Manoli Curry|v|2|159|14|
+
+# Telangana | India | Warangal Vantillu
+Telangana Chicken Curry|n|5|289|22|
+Natu Kodi Pulusu Chicken|n|4|329|25|
+Ankapur Chicken|n|4|319|24|
+Golichina Mamsam Mutton|n|5|389|27|
+Telangana Fish Pulusu|n|4|319|20|f
+Sarva Pindi|v|3|109|13|p
+Jonna Rotte Curry|v|3|149|13|
+Pachi Pulusu Rice|v|3|119|10|p
+Telangana Pappu Chaaru|v|3|139|13|
+Telangana Veg Meals|v|4|189|14|d
+Sakinalu|v|1|89|5|
+Garijalu|v|0|99|5|gt
+
+# Awadhi | India | Nawabi Dastarkhwan
+Awadhi Mutton Biryani|n|2|389|28|dt
+Awadhi Chicken Biryani|n|2|329|25|dt
+Kakori Kebab Mutton|n|2|329|19|dt
+Shami Kebab Mutton|n|2|279|17|e
+Boti Kebab Mutton|n|3|339|20|d
+Nihari Kulcha Mutton|n|3|359|27|dg
+Awadhi Chicken Korma|n|2|329|23|dt
+Veg Galouti Kebab|v|2|249|17|dt
+Sultani Dal|v|1|199|15|d
+Tokri Chaat|v|2|139|10|d
+Warqi Paratha|v|0|69|9|dg
+Zarda Rice|v|0|129|8|dt
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Kashmiri | India | Dal Lake Wazwan
+Kashmiri Rogan Josh Mutton|n|4|409|28|d
+Gushtaba Mutton|n|2|429|28|d
+Rista Mutton|n|3|419|28|d
+Kashmiri Mutton Yakhni|n|1|399|27|d
+Tabak Maaz Mutton|n|2|429|26|d
+Dhaniwal Korma Mutton|n|2|399|27|dt
+Kashmiri Chicken Masala|n|3|329|22|d
+Kashmiri Wazwan Platter Mutton|n|3|599|30|dt
+Kashmiri Dum Aloo|v|3|229|18|d
+Nadru Yakhni|v|1|229|17|d
+Lyodur Tschaman Paneer|v|1|259|16|d
+Kashmiri Haak Saag|v|2|169|13|
+Kashmiri Rajma|v|3|179|14|
+Kashmiri Pulao|v|0|219|16|dt
+Kahwa|v|0|79|5|t
+Noon Chai|v|0|59|5|d
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Bihari | India | Pataliputra Rasoi
+Litti Chokha|v|2|129|14|dg
+Litti Chicken|n|4|229|19|dg
+Champaran Mutton|n|4|389|28|
+Bihari Kebab Chicken|n|4|279|18|
+Bihari Fish Curry|n|4|289|19|f
+Sattu Paratha|v|2|99|11|dg
+Dal Puri|v|2|99|11|g
+Chana Ghugni|v|3|99|10|
+Bihari Thali|v|2|219|16|dg
+Malpua|v|0|99|7|dg
+Thekua|v|0|79|3|dg|j
+Khaja|v|0|89|3|dg|j
+
+# Odia | India | Kalinga Bhoga
+Dalma|v|1|149|14|d
+Odia Veg Thali|v|2|219|16|dg
+Pakhala Bhata|v|1|119|8|d
+Santula|v|1|139|12|
+Machha Besara Fish Curry|n|3|299|20|f
+Chingudi Prawn Curry|n|3|349|19|h
+Mansa Kasa Mutton|n|4|379|27|
+Odia Chicken Curry|n|3|279|21|
+Bara Ghuguni|v|3|99|10|
+Dahi Bara Aloo Dum|v|3|109|9|d
+Chhena Poda|v|0|129|4|dgt
+Rasabali|v|0|109|4|dg
+
+# Assamese | India | Brahmaputra Kitchen
+Masor Tenga Fish Curry|n|2|299|19|f
+Assamese Duck Curry|n|3|399|27|
+Bamboo Shoot Pork|n|4|349|24|
+Assamese Chicken Curry|n|3|279|21|
+Assamese Veg Thali|v|2|219|16|d
+Assamese Fish Thali|n|2|289|18|df
+Aloo Pitika Rice|v|2|119|9|
+Omita Khar|v|1|139|12|
+Dhekia Xaak|v|1|139|11|
+Til Pitha|v|0|89|5|
+Assam Tea|v|0|49|4|d
+
+# North Eastern | India | Seven Hills Hearth
+Naga Smoked Pork|n|5|369|25|
+Naga Pork Axone|n|5|379|25|s
+Naga Chicken Curry|n|5|309|22|
+Bamboo Shoot Chicken|n|4|299|21|
+Khasi Jadoh Pork Rice|n|2|289|21|
+Manipuri Fish Eromba|n|4|199|14|f
+Manipuri Kangshoi|v|1|169|13|
+Manipuri Black Rice Kheer|v|0|129|6|d
+Singju Salad|v|3|139|8|
+Mizo Bai|v|1|159|13|
+Galho Rice|v|2|179|15|
+
+# Sindhi | India | Sindhu Rasoi
+Sindhi Kadhi Chawal|v|2|169|15|
+Dal Pakwan|v|2|139|12|g
+Sai Bhaji|v|1|159|14|
+Sindhi Koki|v|2|89|10|dg
+Seyal Bread|v|2|109|9|g
+Bhee Aloo Curry|v|2|179|15|
+Aloo Tuk|v|2|109|9|
+Sindhi Mutton Biryani|n|4|389|28|d
+Sindhi Mutton Curry|n|4|379|27|
+Seyal Chicken|n|3|289|21|
+Praani Kheer|v|0|99|4|dt|j
+
+# Parsi | India | Bawa Bungalow
+Chicken Dhansak|n|3|319|23|
+Mutton Dhansak|n|3|389|28|
+Salli Boti Mutton|n|3|379|27|
+Salli Chicken|n|2|299|21|
+Patra Ni Machhi Fish|n|2|389|20|f
+Berry Pulao Chicken|n|2|349|23|dt
+Chicken Farcha|n|2|279|16|deg
+Akuri Egg Scramble|e|2|169|9|de
+Salli Par Eedu Egg|e|1|169|11|e
+Veg Dhansak|v|2|229|19|
+Bun Maska|v|0|69|4|dg
+Lagan Nu Custard|e|0|139|5|det
+Raspberry Soda|v|0|69|2||j
+
+# Pahadi | India | Devbhoomi Chulha
+Himachali Dham Thali|v|2|259|18|d
+Chana Madra|v|2|189|15|dt
+Siddu|v|1|119|14|dgt
+Babru|v|2|99|11|g
+Kafuli|v|1|159|14|d
+Aloo Ke Gutke|v|2|119|11|
+Bhatt Ki Churkani|v|2|169|15|s
+Mandua Roti|v|0|39|7||j
+Chha Gosht Mutton|n|3|379|27|d
+Pahadi Chicken|n|3|299|22|d
+Kullu Trout Fish|n|2|399|19|df
+Bal Mithai|v|0|129|3|d|j
+
+# Madhya Pradesh | India | Sarafa Gali
+Indori Poha|v|2|79|8|p
+Dal Bafla|v|2|219|18|dg
+Bhutte Ka Kees|v|2|129|11|d
+Garadu Chaat|v|3|119|9|
+Khopra Patties|v|2|89|9|t
+Palak Puri|v|1|99|10|g
+Bhopali Chicken Rezala|n|3|319|23|dt
+Bhopali Mutton Korma|n|3|389|28|dt
+Mawa Bati|v|0|119|4|dgt|j
+Moong Dal Halwa|v|0|129|5|dt|j
+
+# Jain | India | Shuddh Satvik
+Jain Pav Bhaji|v|2|139|11|dg|j
+Jain Paneer Butter Masala|v|2|269|17|dt|j
+Jain Dal Fry|v|1|169|13||j
+Jain Veg Pulao|v|1|179|14||j
+Jain Masala Dosa|v|2|129|12||j
+Jain Margherita Pizza|v|0|249|15|dg|j
+Jain Hakka Noodles|v|2|189|13|gs|j
+Jain Kadai Paneer|v|3|269|17|d|j
+Jain Thali|v|1|279|17|dg|j
+Jain Cheese Sandwich|v|1|149|9|dg|j
+Jain Sev Tameta|v|2|159|12||j
+Phulka Roti|v|0|25|5|g|j
+Moong Dal Khichdi|v|1|149|13|d|j
+
+# Turkish | World | Bosphorus Ocak
+Adana Kebab Lamb|n|4|369|19|g
+Iskender Kebab Lamb|n|2|399|20|dg
+Chicken Doner Kebab|n|2|249|13|dg
+Chicken Shish Kebab|n|2|319|18|d
+Lahmacun Lamb|n|2|279|14|g
+Cheese Pide|v|0|269|15|dg
+Menemen Egg Scramble|e|2|199|11|de
+Imam Bayildi Eggplant|v|1|229|18|
+Turkish Lentil Soup|v|1|149|10|dg
+Turkish Rice Pilaf|v|0|149|12|dg
+Turkish Delight|v|0|149|3|t|j
+
+# Persian | World | Shiraz Garden
+Joojeh Kebab Chicken|n|1|349|20|d
+Chelo Kebab Lamb|n|1|429|22|d
+Ghormeh Sabzi Lamb|n|1|399|26|
+Fesenjan Chicken|n|1|389|25|t
+Zereshk Polo Chicken|n|1|369|22|dt
+Tahdig Rice|v|0|199|18|d
+Kashk Bademjan Eggplant|v|1|259|16|dt
+Mirza Ghasemi Egg|e|1|239|15|e
+Ash Reshteh Soup|v|1|189|14|dg
+Saffron Ice Cream|v|0|149|3|dt|j
+
+# Greek | World | Santorini Taverna
+Chicken Souvlaki|n|1|319|16|dg
+Chicken Gyros|n|1|279|13|dg
+Lamb Moussaka|n|1|399|24|deg
+Veg Moussaka|v|1|319|22|dg
+Spanakopita|v|0|239|15|dg
+Greek Salad|v|0|219|8|d
+Tzatziki Pita|v|0|179|7|dg
+Stuffed Vine Leaves|v|0|229|12|t
+Grilled Squid|n|1|429|18|h
+Loukoumades|v|0|179|9|gt
+
+# Spanish | World | Casa Sevilla
+Chicken Paella|n|1|399|26|
+Prawn Paella|n|1|469|27|fh
+Veg Paella|v|1|329|24|
+Garlic Prawn Tapas|n|2|399|14|h
+Chicken Croquettes|n|0|249|13|deg
+Patatas Bravas|v|3|199|12|
+Spanish Omelette|e|0|199|13|e
+Gazpacho|v|1|169|7|g
+Pan Con Tomate|v|0|159|7|g
+Basque Cheesecake|e|0|239|4|deg
+
+# French | World | Petit Montmartre
+Coq Au Vin Chicken|n|1|429|26|d
+Chicken Cordon Bleu|n|0|399|20|deg
+Croque Monsieur Pork|n|0|279|12|dg
+Nicoise Fish Salad|n|0|329|11|ef
+Ratatouille|v|1|289|19|
+French Onion Soup|v|0|199|12|dg
+Mushroom Quiche|e|0|249|14|deg
+Cheese Crepe|e|0|229|10|deg
+Butter Croissant|e|0|129|5|deg
+Creme Brulee|e|0|199|6|de
+Chocolate Eclair|e|0|149|4|deg
+French Macarons|e|0|199|3|det
+
+# German | World | Bavaria Stube
+Chicken Schnitzel|n|0|349|18|deg
+Pork Bratwurst|n|1|329|15|g
+Chicken Currywurst|n|2|269|13|g
+Cheese Spaetzle|e|0|279|14|deg
+Flammkuchen|v|0|299|15|dg
+Soft Pretzel|v|0|129|8|dg
+German Potato Salad|e|0|169|8|e
+Sauerkraut|v|0|119|5|
+Black Forest Cake|e|0|189|4|deg
+Apple Strudel|v|0|179|7|dgt
+
+# British | World | Covent Pie House
+Fish Chips|n|0|349|17|fg
+Shepherds Pie Lamb|n|0|379|22|dg
+Chicken Pot Pie|n|0|329|22|deg
+Pork Sausage Mash|n|0|339|17|dg
+Full English Breakfast Pork|n|0|379|16|deg
+Veg Cottage Pie|v|0|289|20|dg
+Welsh Rarebit|v|0|199|9|dg
+Egg Mayo Sandwich|e|0|169|8|deg
+Scones|e|0|149|5|deg
+Sticky Toffee Pudding|e|0|189|6|deg
+
+# Portuguese | World | Lisboa Cozinha
+Peri Peri Chicken|n|4|369|22|
+Peri Peri Paneer|v|4|279|15|d
+Piri Piri Prawn|n|4|419|15|h
+Bacalhau Fish|n|0|429|20|ef
+Francesinha Pork|n|2|379|18|deg
+Caldo Verde Soup|v|0|179|13|
+Portuguese Tomato Rice|v|1|199|15|
+Pastel De Nata|e|0|139|5|deg
+
+# Russian | World | Moskva Samovar
+Chicken Kiev|n|0|379|20|deg
+Chicken Pelmeni|n|0|299|16|deg
+Russian Chicken Stroganoff|n|0|359|19|dg
+Olivier Chicken Salad|n|0|249|9|e
+Borscht|v|0|189|15|d
+Mushroom Blini|e|0|229|13|deg
+Potato Pirozhki|e|0|159|12|deg
+Buckwheat Kasha|v|0|169|13|d
+Medovik Honey Cake|e|0|199|4|deg
+
+# Polish | World | Krakow Kitchen
+Potato Cheese Pierogi|e|0|249|15|deg
+Chicken Pierogi|n|0|289|16|deg
+Bigos Pork Stew|n|1|349|25|
+Pork Cabbage Rolls|n|0|329|22|
+Placki Potato Pancakes|e|0|199|12|eg
+Polish Mushroom Soup|v|0|179|12|dg
+Potato Kopytka|e|0|209|14|eg
+Paczki|e|0|129|5|deg
+
+# Hungarian | World | Budapest Bistro
+Chicken Paprikash|n|2|359|23|dg
+Mutton Goulash|n|2|399|27|
+Mushroom Paprikash|v|2|269|17|dg
+Langos|v|0|199|11|dg
+Lecso|v|2|199|14|
+Hungarian Stuffed Peppers Pork|n|1|329|21|e
+Dobos Cake|e|0|219|4|degt
+Chimney Cake|e|0|179|8|degt
+
+# Scandinavian | World | Nordic Hearth
+Swedish Chicken Meatballs|n|0|339|17|deg
+Gravlax Salmon|n|0|449|9|f
+Dill Salmon Potatoes|n|0|489|19|df
+Prawn Smorrebrod|n|0|329|9|degh
+Mushroom Toast|v|0|219|10|dg
+Swedish Pea Soup|v|0|169|12|
+Swedish Cinnamon Bun|e|0|129|5|deg
+Danish Pastry|e|0|139|4|degt
+
+# Mediterranean | World | Olive Harbour
+Shakshuka Egg|e|2|229|13|e
+Chicken Kofta Bowl|n|2|299|15|
+Lamb Kofta Platter|n|2|389|19|dg
+Falafel Bowl|v|1|249|12|
+Halloumi Wrap|v|0|249|11|dg
+Tabbouleh Salad|v|0|179|8|g
+Roast Vegetable Couscous|v|1|239|14|g
+Baba Ganoush Pita|v|0|189|9|g
+Muhammara Dip|v|2|199|8|gt
+
+# Vietnamese | World | Hanoi Lantern
+Chicken Pho|n|1|299|16|fs
+Vegetable Pho|v|1|249|14|s
+Chicken Banh Mi|n|2|219|11|efgs
+Tofu Banh Mi|v|2|199|11|gs
+Prawn Summer Rolls|n|0|249|10|fhp
+Vegetable Summer Rolls|v|0|199|9|ps
+Lemongrass Chicken|n|3|299|16|fs
+Bun Cha Pork|n|1|329|17|fp
+Lemongrass Tofu|v|3|249|14|s
+Vietnamese Iced Coffee|v|0|129|4|d|j
+
+# Indonesian | World | Bali Warung
+Chicken Nasi Goreng|n|3|289|14|efhs
+Veg Nasi Goreng|v|2|229|13|s
+Chicken Mie Goreng|n|3|279|14|eghs
+Chicken Satay|n|2|279|15|ps
+Gado Gado Salad|v|2|219|11|ps
+Mutton Rendang|n|4|399|28|
+Soto Ayam Chicken Soup|n|2|229|15|e
+Tempeh Stir Fry|v|2|219|12|s
+Pisang Goreng|v|0|129|8|g
+
+# Malaysian | World | Penang Kopitiam
+Chicken Nasi Lemak|n|3|299|17|efhp
+Veg Nasi Lemak|v|2|229|14|p
+Prawn Laksa|n|3|329|16|fgh
+Veg Laksa|v|3|259|14|gs
+Dal Roti Canai|v|1|149|11|dg
+Prawn Char Kway Teow|n|3|299|13|eghs
+Veg Mee Goreng|v|3|229|13|gps
+Malaysian Chicken Curry|n|3|299|21|
+Kaya Toast|e|0|119|6|deg
+Teh Tarik|v|0|79|5|d
+
+# Singaporean | World | Marina Hawker
+Hainanese Chicken Rice|n|1|299|19|s
+Singapore Chilli Crab|n|3|499|25|eghs
+Black Pepper Prawn|n|3|379|15|dghs
+Singapore Prawn Noodles|n|2|299|14|eghs
+Singapore Veg Noodles|v|2|229|13|gs
+Chicken Curry Puff|n|2|139|10|g
+Potato Curry Puff|v|2|119|10|g
+Ice Kachang|v|0|129|4|d
+
+# Filipino | World | Manila Grill
+Chicken Adobo|n|1|299|21|gs
+Tofu Adobo|v|1|249|15|gs
+Chicken Inasal|n|2|299|19|s
+Pork Sisig|n|3|329|17|egs
+Chicken Pancit Noodles|n|1|259|14|ghs
+Sinigang Prawn Soup|n|1|319|16|fh
+Vegetable Lumpia|v|0|169|11|gs
+Garlic Fried Rice|v|0|139|9|
+Halo Halo|v|0|159|5|d
+Leche Flan|e|0|139|4|de
+
+# Burmese | World | Irrawaddy Table
+Chicken Khow Suey|n|2|299|16|egp
+Veg Khow Suey|v|2|259|15|gp
+Burmese Tea Leaf Salad|v|2|219|9|ps
+Mohinga Fish Soup|n|2|269|16|fg
+Burmese Chicken Curry|n|2|289|21|f
+Shan Tofu Salad|v|2|199|9|ps
+Burmese Samosa Soup|v|2|159|10|g
+Burmese Coconut Rice|v|0|139|12|
+Burmese Semolina Cake|v|0|129|4|dgt
+
+# Sri Lankan | World | Colombo Hopper
+Chicken Kottu Roti|n|4|259|14|eg
+Veg Kottu Roti|v|3|199|13|g
+Egg Hoppers|e|2|159|11|e
+String Hoppers Dal Curry|v|2|149|12|
+Sri Lankan Fish Curry|n|4|319|20|f
+Sri Lankan Chicken Curry|n|4|289|21|
+Jaffna Crab Curry|n|5|449|24|h
+Sri Lankan Dal Curry|v|2|159|13|
+Pol Roti Sambol|v|3|129|10|g
+Watalappan|e|0|129|4|et
+
+# Nepali | World | Kathmandu Bhanchha
+Nepali Dal Bhat Thali|v|2|219|16|d
+Chicken Dal Bhat Thali|n|3|289|19|d
+Jhol Chicken Momos|n|3|189|14|gps
+Jhol Veg Momos|v|3|159|13|gps
+Chicken Sekuwa|n|3|269|17|
+Chicken Choila|n|4|269|16|
+Gundruk Soup|v|2|139|11|
+Aloo Tama Curry|v|2|169|14|
+Newari Bara|v|2|109|10|
+Sel Roti|v|0|79|7|d
+
+# Tibetan | World | Lhasa Kettle
+Tibetan Chicken Momos|n|1|169|13|gs
+Tibetan Veg Momos|v|1|139|12|gs
+Chicken Thukpa|n|2|199|14|gs
+Veg Thenthuk|v|1|179|14|gs
+Lamb Shapta|n|3|319|17|s
+Chicken Shapale|n|2|179|13|gs
+Veg Shapale|v|2|149|12|gs
+Laphing|v|4|129|8|gs
+Tingmo Bread|v|0|59|9|g
+Tibetan Butter Tea|v|0|69|5|d
+
+# Pakistani | World | Lahori Darbar
+Chicken Karahi|n|4|329|22|d
+Mutton Karahi|n|4|409|28|d
+Chapli Kebab Chicken|n|3|289|17|eg
+Lahori Fish Fry|n|3|309|16|fg
+Karachi Chicken Biryani|n|4|309|24|d
+Mutton Paya|n|3|299|28|g
+Lahori Chana|v|3|169|14|
+Daal Chawal|v|2|159|13|
+Roghni Naan|v|0|59|8|dg
+Gajrela|v|0|119|5|dt
+Butter Naan|v|0|49|8|dg|j
+Garlic Naan|v|0|59|8|dg
+Tandoori Roti|v|0|29|7|g|j
+Jeera Rice|v|0|129|11|d
+
+# Bangladeshi | World | Dhaka Adda
+Kacchi Mutton Biryani|n|3|399|28|dt
+Dhaka Chicken Roast|n|2|309|23|dt
+Morog Polao Chicken|n|2|309|24|dt
+Chicken Bhuna Khichuri|n|3|269|20|d
+Veg Bhuna Khichuri|v|2|199|16|d
+Hilsa Fish Curry|n|3|429|20|f
+Aloo Bhorta Rice|v|2|119|9|
+Begun Bhaja|v|2|109|9|
+Fuchka|v|3|79|6|g
+Chomchom|v|0|99|4|dt|j
+
+# Afghan | World | Kabul Chaikhana
+Kabuli Pulao Lamb|n|1|399|27|t
+Afghani Chicken|n|2|329|21|dt
+Chopan Kebab Lamb|n|2|399|20|
+Lamb Mantu|n|2|319|18|dg
+Leek Ashak|v|1|249|15|dg
+Bolani Potato|v|1|149|11|g
+Borani Banjan Eggplant|v|2|229|15|d
+Afghan Naan|v|0|59|8|g
+Firni|v|0|99|4|dt|j
+
+# Uzbek | World | Samarkand Table
+Lamb Plov|n|1|379|26|
+Chicken Plov|n|1|319|23|
+Lagman Lamb Noodles|n|2|329|18|g
+Lamb Samsa|n|1|179|13|g
+Pumpkin Samsa|v|1|149|12|g
+Lamb Manti|n|1|299|17|g
+Chicken Shashlik|n|2|299|18|
+Achichuk Salad|v|1|129|6|
+Uzbek Non Bread|v|0|59|8|g
+
+# Georgian | World | Tbilisi Hearth
+Cheese Khachapuri|e|0|299|15|deg
+Lamb Khinkali|n|1|299|17|g
+Mushroom Khinkali|v|1|249|16|g
+Chkmeruli Chicken|n|1|349|21|d
+Satsivi Chicken|n|1|349|20|t
+Lobio Bean Stew|v|2|199|15|
+Walnut Eggplant Rolls|v|1|229|12|t
+Georgian Tomato Salad|v|0|179|8|t
+
+# Mongolian | World | Steppe Grill
+Mongolian Lamb Stir Fry|n|2|379|17|gs
+Mongolian Chicken|n|2|299|16|gs
+Mongolian Paneer|v|2|259|14|dgs
+Mongolian Veg Stir Fry|v|2|219|13|gs
+Lamb Buuz|n|1|279|16|g
+Lamb Khuushuur|n|1|249|15|g
+Tsuivan Lamb Noodles|n|1|299|17|g
+Suutei Milk Tea|v|0|69|5|d
+
+# Moroccan | World | Marrakesh Riad
+Chicken Tagine|n|2|359|25|
+Lamb Tagine|n|2|419|28|t
+Vegetable Tagine|v|2|269|20|
+Chicken Couscous|n|2|329|20|g
+Vegetable Couscous|v|1|249|17|g
+Chicken Pastilla|n|1|329|20|degt
+Harira Soup|v|2|169|13|g
+Zaalouk Eggplant|v|2|179|12|
+Msemen Bread|v|0|89|9|dg
+Mint Tea|v|0|69|4||j
+
+# Egyptian | World | Nile Corner
+Koshari|v|2|199|14|g
+Ful Medames|v|1|169|12|
+Taameya Wrap|v|1|149|11|g
+Mahshi Stuffed Vegetables|v|1|229|18|
+Molokhia Chicken|n|1|299|21|
+Hawawshi Lamb|n|2|259|15|g
+Sayadeya Fish Rice|n|2|349|21|f
+Basbousa|v|0|119|4|dgt|j
+Om Ali|v|0|149|8|dgt
+Hibiscus Tea|v|0|69|3||j
+
+# Ethiopian | World | Addis Mesob
+Doro Wat Chicken|n|4|329|25|deg
+Lamb Tibs|n|3|389|20|dg
+Misir Wat Lentils|v|4|199|16|g
+Shiro Wat|v|3|199|15|g
+Gomen Greens|v|1|169|12|
+Beyaynetu Veg Platter|v|3|279|18|g
+Lentil Sambusa|v|2|129|10|g
+Injera|v|0|59|7|g
+Ethiopian Coffee|v|0|79|7||j
+
+# Nigerian | World | Lagos Suya Spot
+Jollof Rice|v|3|199|18|
+Chicken Jollof Rice|n|3|299|22|
+Chicken Suya|n|4|279|16|p
+Egusi Fish Soup|n|3|319|20|f
+Chicken Pepper Soup|n|4|249|17|
+Fufu Vegetable Stew|v|2|219|17|
+Moi Moi|v|2|149|15|
+Akara Fritters|v|2|119|10|
+Fried Plantain|v|0|119|8|
+Puff Puff|v|0|99|7|dg
+
+# South African | World | Cape Braai
+Chicken Bunny Chow|n|3|279|18|g
+Bean Bunny Chow|v|3|219|16|g
+Braai Chicken|n|2|329|22|
+Lamb Boerewors|n|2|349|18|g
+Bobotie Lamb|n|1|359|23|degt
+Chakalaka Beans|v|3|169|13|
+Pap Relish|v|2|139|12|
+Malva Pudding|e|0|159|7|deg
+Rooibos Tea|v|0|69|4||j
+
+# Brazilian | World | Rio Churrasco
+Pork Feijoada|n|1|379|27|
+Veg Feijoada|v|1|269|20|
+Churrasco Chicken|n|1|349|21|
+Chicken Coxinha|n|1|219|13|deg
+Pao De Queijo Cheese Bites|e|0|169|10|de
+Moqueca Fish Stew|n|2|389|21|fh
+Moqueca Vegetable Stew|v|2|279|17|
+Acai Bowl|v|0|249|6|t
+Brigadeiro|v|0|129|3|d|j
+Grilled Pineapple|v|0|119|7||j
+
+# Peruvian | World | Lima Cevicheria
+Fish Ceviche|n|2|389|12|f
+Prawn Ceviche|n|2|419|12|h
+Chicken Saltado|n|2|319|16|gs
+Mushroom Saltado|v|2|259|14|gs
+Aji De Gallina Chicken|n|2|339|20|dgt
+Pollo A La Brasa Chicken|n|2|359|24|s
+Quinoa Chaufa|v|1|249|14|s
+Papa A La Huancaina|v|2|199|11|dg
+Arroz Con Leche|v|0|119|5|d|j
+
+# Argentinian | World | Pampas Fuego
+Chicken Empanadas|n|1|219|14|deg
+Corn Cheese Empanadas|e|1|189|13|deg
+Chimichurri Chicken|n|2|349|20|
+Chimichurri Lamb Chops|n|2|499|23|
+Chicken Milanesa|n|0|339|17|deg
+Choripan Pork|n|1|269|13|g
+Provoleta Cheese|v|1|259|10|d
+Chimichurri Mushroom|v|2|229|13|
+Alfajores|e|0|149|3|deg
+
+# Colombian | World | Bogota Arepera
+Chicken Arepas|n|1|249|14|d
+Cheese Arepas|v|0|199|12|d
+Black Bean Arepas|v|1|199|12|
+Bandeja Paisa Pork|n|1|399|22|e
+Ajiaco Chicken Soup|n|1|259|18|d
+Colombian Potato Empanadas|v|1|169|12|
+Patacones|v|0|149|10|
+Tres Leches Cake|e|0|189|4|deg
+
+# Cuban | World | Havana Cantina
+Cuban Pork Sandwich|n|1|299|13|dg
+Cuban Mojo Chicken|n|1|329|20|
+Arroz Con Pollo Chicken|n|1|309|22|
+Ropa Vieja Lamb|n|2|379|25|
+Cuban Black Beans Rice|v|1|189|15|
+Tostones|v|0|139|9|
+Yuca Fries|v|0|149|10|
+Cuban Flan|e|0|139|4|de
+
+# Jamaican | World | Kingston Jerk
+Jerk Chicken|n|5|339|21|s
+Jerk Prawn|n|4|389|15|hs
+Jerk Paneer|v|4|269|14|ds
+Jamaican Goat Curry Mutton|n|4|389|28|
+Jamaican Rice Peas|v|1|169|15|
+Jamaican Chicken Patty|n|3|159|11|eg
+Jamaican Veg Patty|v|3|139|10|g
+Ackee Saltfish|n|2|349|17|f
+Festival Bread|v|0|79|7|dg
+Ginger Lemonade|v|0|79|3|
+
+# Hawaiian | World | Aloha Poke
+Salmon Poke Bowl|n|1|429|12|fs
+Prawn Poke Bowl|n|1|399|12|hs
+Tofu Poke Bowl|v|1|299|11|s
+Huli Huli Chicken|n|1|329|19|gs
+Loco Moco Chicken|n|1|319|16|degs
+Hawaiian Chicken Pizza|n|1|379|17|dg
+Hawaiian Veg Fried Rice|v|1|219|13|s
+Mango Shave Ice|v|0|129|3||j
+
+# Cajun | World | Bayou Kitchen
+Chicken Jambalaya|n|3|329|22|
+Prawn Jambalaya|n|3|379|21|h
+Veg Jambalaya|v|3|249|18|
+Chicken Gumbo|n|3|319|23|g
+Blackened Fish|n|3|379|16|df
+Cajun Chicken Pasta|n|3|329|16|dg
+Prawn Po Boy Sandwich|n|2|319|13|degh
+Cajun Fries|v|3|129|8|
+Cornbread|e|0|99|7|deg
+Beignets|e|0|149|7|deg
+
+# Australian | World | Bondi Brunch
+Chicken Parmigiana|n|1|379|19|deg
+Barramundi Fish Grill|n|1|449|18|df
+Lamb Meat Pie|n|1|279|18|dg
+Grilled Prawn Skewers|n|1|399|15|h
+Smashed Avocado Toast|v|0|239|9|g
+Halloumi Cheese Stack|v|1|279|12|dg
+Corn Fritters|e|1|219|12|deg
+Lamington Cake|e|0|149|4|deg
+Pavlova|e|0|199|4|de
+Flat White|v|0|139|5|d|j

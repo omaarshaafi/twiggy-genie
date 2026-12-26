@@ -1,22 +1,34 @@
 /** The first page after signing in: search, cuisines, dishes to start from, and every restaurant nearby. */
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, type Dish, type Home, type HomeRestaurant, type Me, type SearchResult } from "../api";
 import { FoodArt } from "../FoodArt";
 import { GenieFace } from "../GenieFace";
+import type { useCurrentLocation } from "../location";
 import { DishCard, type Shop, Stars } from "../ui";
 
-/** The dish drawn for each cuisine. A cuisine that isn't here is drawn from its own name. */
+/** The cuisines most people look for, in the order they are shown first. */
+const POPULAR = [
+  "Biryani", "Hyderabadi", "North Indian", "Punjabi", "South Indian", "Mughlai", "Chinese", "Italian", "American", "Momos",
+  "Street Food", "Kebabs", "Desserts", "Beverages", "Arabian", "Japanese", "Korean", "Thai", "Mexican", "Healthy",
+];
+const GROUPS = ["Popular", "Indian", "World"] as const;
+type Group = (typeof GROUPS)[number];
+/** A clearer picture than the first dish on the menu, for cuisines where that helps. */
 const FACE: Record<string, string> = {
   Biryani: "Chicken Biryani", "North Indian": "Butter Chicken Tikka Masala", "South Indian": "Masala Dosa", Chinese: "Chicken Hakka Noodles",
   "Street Food": "Pani Puri", Italian: "Farmhouse Pizza", American: "Chicken Burger", Momos: "Steamed Momos", Desserts: "Gulab Jamun",
   Beverages: "Mango Lassi", Kebabs: "Chicken Tikka", Seafood: "Prawn Curry", Healthy: "Quinoa Salad", Japanese: "Salmon Sushi",
   Korean: "Bibimbap Egg", Thai: "Thai Green Curry", Mexican: "Bean Tacos", Arabian: "Chicken Shawarma", Continental: "Grilled Cheese Sandwich",
-  Andhra: "Andhra Veg Meals", Kerala: "Appam Idli", Bengali: "Macher Fish Curry", Gujarati: "Khaman Dhokla", Rajasthani: "Pyaaz Kachori",
-  Maharashtrian: "Misal Pav", Goan: "Goan Prawn Curry",
+  Kerala: "Appam Idli", Gujarati: "Khaman Dhokla", Maharashtrian: "Misal Pav", Goan: "Goan Prawn Curry", Hyderabadi: "Hyderabadi Chicken Dum Biryani",
+  Mughlai: "Shahi Paneer", Punjabi: "Punjabi Thali", Tamil: "Tamil Veg Meals", Karnataka: "Mysore Masala Dosa", Vietnamese: "Chicken Pho",
+  Turkish: "Chicken Doner Kebab", Greek: "Greek Salad", French: "Butter Croissant", Spanish: "Veg Paella", Tibetan: "Tibetan Veg Momos",
+  Afghan: "Kabuli Pulao", Argentinian: "Corn Cheese Empanadas", Australian: "Pavlova", Bangladeshi: "Fuchka", British: "Fish Chips",
+  Cuban: "Cuban Sandwich", Egyptian: "Koshari", Ethiopian: "Beyaynetu Veg Platter", Georgian: "Mushroom Khinkali", German: "Soft Pretzel",
+  Moroccan: "Vegetable Couscous", Assamese: "Assamese Veg Thali", Odia: "Dahi Bara Aloo Dum", Sindhi: "Dal Pakwan", Parsi: "Akuri Egg Scramble",
+  Jamaican: "Jerk Paneer", Peruvian: "Prawn Ceviche", Hawaiian: "Tofu Poke Bowl", Portuguese: "Pastel De Nata", Russian: "Potato Pirozhki",
 };
-const FIRST = ["Biryani", "Italian", "South Indian", "Chinese", "American", "North Indian", "Momos", "Desserts", "Street Food", "Kebabs", "Beverages"];
-const order = (cuisine: string) => (FIRST.indexOf(cuisine) + 1 || 99);
+const PAGE = 24;
 
 const FILTERS: Record<string, (r: HomeRestaurant) => boolean> = {
   "Rated 4.3 or more": (r) => r.rating >= 4.3,
@@ -25,7 +37,13 @@ const FILTERS: Record<string, (r: HomeRestaurant) => boolean> = {
   "Open now": (r) => r.is_open,
 };
 
-export function HomePage({ me, shop }: { me: Me; shop: Shop }) {
+interface Props {
+  me: Me;
+  shop: Shop;
+  location: ReturnType<typeof useCurrentLocation>;
+}
+
+export function HomePage({ me, shop, location }: Props) {
   const [home, setHome] = useState<Home>();
   const [error, setError] = useState("");
   const [params, setParams] = useSearchParams();
@@ -38,10 +56,14 @@ export function HomePage({ me, shop }: { me: Me; shop: Shop }) {
   useEffect(() => void api<Home>("/api/home").then(setHome, (e: Error) => setError(e.message)), []);
   useEffect(() => setDraft(query), [query]);
 
-  const cuisines = useMemo(
-    () => [...new Set(home?.restaurants.map((r) => r.cuisine))].sort((a, b) => order(a) - order(b) || a.localeCompare(b)),
-    [home],
-  );
+  const [group, setGroup] = useState<Group>("Popular");
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [cuisine, on]);
+
+  const inGroup = (name: Group) =>
+    name === "Popular"
+      ? POPULAR.flatMap((c) => home?.cuisines.find((found) => found.name === c) ?? [])
+      : (home?.cuisines.filter((c) => c.group === (name === "Indian" ? "India" : "World")) ?? []);
   const shown = home?.restaurants.filter((r) => (!cuisine || r.cuisine === cuisine) && on.every((name) => FILTERS[name](r)));
 
   function search(event: FormEvent) {
@@ -75,6 +97,24 @@ export function HomePage({ me, shop }: { me: Me; shop: Shop }) {
           <span>Talk to Genie</span>
         </button>
       </section>
+      <section className="where" aria-label="Delivery address">
+        <p>
+          Showing food near <strong>{me.address}, {me.city}</strong>
+        </p>
+        <button onClick={location.find} disabled={location.finding}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="6.500" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22" />
+          </svg>
+          {location.finding ? "Finding you" : me.current_location ? "Update my location" : "Use my current location"}
+        </button>
+        {location.problem && (
+          <p className="error" role="alert">
+            {location.problem}
+          </p>
+        )}
+      </section>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -86,11 +126,20 @@ export function HomePage({ me, shop }: { me: Me; shop: Shop }) {
         <>
           <section aria-labelledby="cuisines">
             <h2 id="cuisines">What's on your mind?</h2>
-            <ul className="cuisines">
-              {cuisines.map((name) => (
+            {home && (
+              <div className="chips" role="group" aria-label="Kinds of cuisine">
+                {GROUPS.map((name) => (
+                  <button key={name} aria-pressed={name === group} onClick={() => setGroup(name)}>
+                    {name} ({inGroup(name).length})
+                  </button>
+                ))}
+              </div>
+            )}
+            <ul className={`cuisines ${group === "Popular" ? "" : "all"}`}>
+              {inGroup(group).map(({ name, dish }) => (
                 <li key={name}>
                   <button onClick={() => choose(name)} aria-pressed={name === cuisine}>
-                    <FoodArt name={FACE[name] ?? name} />
+                    <FoodArt name={FACE[name] ?? dish} />
                     {name}
                   </button>
                 </li>
@@ -123,15 +172,24 @@ export function HomePage({ me, shop }: { me: Me; shop: Shop }) {
                 </button>
               ))}
             </div>
+            <p className="muted">
+              This is a demo, so the restaurants are made up{me.current_location && " and placed around you"}. Nothing is charged or
+              delivered.
+            </p>
             {!home && !error && <p className="muted">Finding restaurants near {me.address}</p>}
             {shown?.length === 0 && <p>No restaurant fits all of that. Take a filter off.</p>}
             <ul className="places">
-              {shown?.map((r) => (
+              {shown?.slice(0, limit).map((r) => (
                 <li key={r.id}>
                   <RestaurantCard restaurant={r} />
                 </li>
               ))}
             </ul>
+            {shown && shown.length > limit && (
+              <p>
+                <button onClick={() => setLimit(limit + PAGE)}>Show more of the {shown.length} restaurants</button>
+              </p>
+            )}
           </section>
         </>
       )}

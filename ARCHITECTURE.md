@@ -23,7 +23,8 @@ Everything runs in one FastAPI process. The REST API and the MCP server are two 
 |---|---|
 | `commerce.py` | Search, menus, carts, confirmations, orders |
 | `guardrails.py` | Is this dish safe for this user? |
-| `extra_menu.py` | The restaurants added beside the contest dataset |
+| `extra_menu.py` | The restaurants added beside the contest dataset, read from `data/extra_menu.txt` |
+| `places.py` | Cities, areas, distances, and which restaurants a current location gets |
 | `simulator.py` | Where an order is now |
 | `mcp_server.py` | The eight tools and the token check |
 | `main.py` | REST API, chat stream, web app files |
@@ -32,7 +33,7 @@ Everything runs in one FastAPI process. The REST API and the MCP server are two 
 | `genie/llm.py` | The model's two jobs, and what happens when it fails |
 | `genie/agent.py` | Ask, offer or act |
 
-The web app's voice is in `frontend/src/voice.ts`, and the food drawings are in `frontend/src/FoodArt.tsx`.
+The web app's voice is in `frontend/src/voice.ts`, current location is in `frontend/src/location.ts`, and the food drawings are in `frontend/src/FoodArt.tsx`.
 
 ## Data model
 
@@ -122,10 +123,11 @@ If a model is slow, limited or returns nonsense, the next model is tried and the
 
 ## Trade-offs
 
-- **Two menus, split by user.** People get 26 cuisines in every city, but automated tests must see the contest dataset exactly as it was given. `User.extra_menu` decides, and `commerce.py` applies it in search, menus, the home page and the cart. The cost is that the evals don't cover the added dishes, so those have their own tests.
+- **Two menus, split by user.** People get 86 cuisines in every city, but automated tests must see the contest dataset exactly as it was given. `User.extra_menu` decides, and `commerce.py` applies it in search, menus, the home page and the cart. The cost is that the evals don't cover the added dishes, so those have their own tests.
 - **Voice in the browser, not on the server.** It is free, quick and needs no key, and the server handles only text. The cost is that quality and support depend on the browser, and Chrome sends the sound to Google. A speech service on the server would work everywhere, but costs money for every order.
+- **The server chooses between the browser's guesses.** `best_heard` in `understand.py` knows the menus, and the browser doesn't. It keeps the first guess unless another has fewer strange words, and it never lets a guess add a yes or change an allergy, diet or limit.
+- **Current location without a map service.** `places.py` compares the position with known areas and a list of towns. It is free, and no third party learns where the user is. The cost is that an address is only as exact as "Current location, Koramangala". Away from the six cities, everyone shares one set of made-up restaurants at a fixed point, so the real position is never stored.
 - **Drawn food, not photos.** Every dish gets a picture from its name, with nothing to download or license. Two similar dishes look alike.
-
 - **The order simulator has no background job.** An order's step is worked out from the time it was placed, whenever someone looks. It survives restarts and the free host going to sleep. The cost is that nothing happens between looks, so there are no push messages.
 - **SQLite by default, Postgres by setting.** One file makes the project easy to run. Each write locks SQLite, which is fine for a demo. CI runs the tests on both.
 - **Rules before a model.** The rules are quick, free and predictable, and they keep the app working without a key. They also understand less. Unusual sentences are where a model helps most.

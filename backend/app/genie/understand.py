@@ -93,13 +93,31 @@ def is_no(text: str) -> bool:
 
 # ---------- vocabulary ----------
 
+# Other names, other spellings, and what speech recognition writes for Indian words. A dish called exactly
+# what was said is left alone, so "mint tea" stays Mint Tea while "tea" becomes chai.
 _SYNONYMS = {
-    r"bir+[iy]+an+[iy]s?|bri?yani": "biryani", r"sweets?|something sweet|meetha": "dessert",
+    r"bir+[iy]+an+[iy]s?|bri?yani|biriyani|beriyani|be?riani": "biryani", r"sweets?|something sweet|meetha": "dessert",
     r"snacks?|chat items|chaats?": "street food", r"salads?": "salad", r"sea food": "seafood",
-    r"indo[- ]chinese": "chinese", r"punjabi|mughlai": "north indian", r"idly": "idli", r"dosai": "dosa",
-    r"parantha|paratha?s": "paratha", r"noodle": "noodles", r"prawns|shrimps?": "prawn",
+    r"indo[- ]chinese": "chinese", r"idly|idlys|italy(?= (?:sambar|vada|and sambar))": "idli",
+    r"dosai|dosha|dosas|dosage|dosages|doses": "dosa",
+    r"parantha|paratha?s|parathas?|parata": "paratha", r"noodle": "noodles", r"prawns|shrimps?": "prawn",
     r"coke|coca cola|pepsi": "cola", r"tea": "chai", r"drinks|cold drinks?|juices": "beverages",
-    r"tibetan|dumplings?": "momos", r"middle eastern|lebanese": "arabian", r"fast food": "american",
+    r"dumplings?|momo|momo's": "momos", r"middle eastern|lebanese|arabic|arab": "arabian", r"fast food": "american",
+    r"mugh?[ua]?lai|m[ou]gh?a?lai|m[ou]gh?ali|mugal|mughal": "mughlai",
+    r"hyderabad(?= (?:chicken|mutton|egg|veg|dum|biryani|biriyani|haleem|food))": "hyderabadi",
+    r"hyd(?:e?ra?|er)bad[iy]|h[iy]d(?:e?ra?|er)bad[iy]": "hyderabadi", r"punjab|panjabi": "punjabi",
+    r"south indies|southindian": "south indian", r"northindian": "north indian",
+    r"lucknowi|lakhnavi|lakhnawi|lucknavi": "awadhi", r"tamilian|tamil nadu": "tamil", r"oriya|orissa": "odia",
+    r"udupi|kannadiga": "karnataka", r"north ?east(?: indian)?": "north eastern",
+    r"kumaoni|garhwali|uttarakhandi": "pahadi",
+    r"nepalese": "nepali", r"iranian": "persian", r"ceylonese|ceylon": "sri lankan",
+    r"argentine|argentinean": "argentinian",
+    r"european": "continental", r"israeli": "mediterranean", r"balinese": "indonesian", r"tex[- ]?mex": "mexican",
+    r"daal|dhal|dahl": "dal", r"pao": "pav", r"wada": "vada", r"poori": "puri", r"halim": "haleem", r"kurma": "korma",
+    r"cholay|choley|chhole|chholay": "chole", r"kadhai|karahi": "kadai", r"panner|paner|panir": "paneer",
+    r"allu": "aloo",
+    r"(?<=butter )(?:nan|none|nun)": "naan", r"(?<=garlic )(?:nan|none|nun)": "naan", r"nan|nans": "naan",
+    r"rotti|rotis": "roti", r"sixty[- ]five": "65", r"jaman|jamoon": "jamun", r"shorma|shawerma|shwarma": "shawarma",
 }
 _NUMBERS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
@@ -129,6 +147,7 @@ _NOISE = set(
     "spending money amount takes taking must might after before tummy stomach bored tired tell check given everything "
     "both altogether yo genie rainy whichever cheapest quickest fastest nearest closest expensive costly crazy asking "
     "ask confirm confirmation x cancel actual kindly dear put "
+    "full delight summer forest festival string set stack leave garden table river street's honey hole old dog "
     "menu low cal calorie calories fat soft tops popular famous compare".split()
 )
 
@@ -148,6 +167,42 @@ def vocabulary() -> frozenset[str]:
     return frozenset(words(text))
 
 
+def _raw_names() -> set[str]:
+    dishes = json.loads((BACKEND / "data" / "dishes.json").read_text("utf-8")) + extra_menu()[1]
+    return {base_name(d["name"]).lower() for d in dishes}
+
+
+def _any_of(names: list[str]) -> re.Pattern:
+    return re.compile(rf"\b({'|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))})(?=s?\b)")
+
+
+def _swap_synonyms(text: str) -> str:
+    for pattern, word in _SYNONYMS.items():
+        text = re.sub(rf"\b(?:{pattern})\b", word, text)
+    return text
+
+
+@lru_cache
+def _kept_names() -> re.Pattern:
+    """Dishes that a synonym would rename, such as Mint Tea."""
+    return _any_of([n for n in _raw_names() if _swap_synonyms(n) != n])
+
+
+def in_menu_words(text: str) -> str:
+    """The same text with every food called what the menus call it."""
+    parts = _kept_names().split(text)
+    return "".join(part if i % 2 else _swap_synonyms(part) for i, part in enumerate(parts))
+
+
+@lru_cache
+def _odd_names() -> re.Pattern:
+    """Dishes with an everyday word or a number in them, such as Set Dosa and Chicken 65."""
+    names = {" ".join(words(n)) for n in _raw_names()}
+    odd = [n for n in names if len(n.split()) > 1
+           and any((w in _NOISE and w != "veg") or w in _NUMBERS or w.isdigit() for w in n.split())]
+    return _any_of(odd)
+
+
 def _spell(word: str) -> str:
     if word in vocabulary() or len(word) < 4:
         return word
@@ -159,6 +214,8 @@ def food_words(text: str) -> str:
     """The part of a phrase that names food, with spelling fixed. Unknown foods are kept, so "pizza" stays."""
     kept = []
     text = re.sub(r"\b\w+'\w+\b", " ", text)  # "don't", "what's"
+    if odd := _odd_names().search(" ".join(words(text))):
+        return odd[1]
     for raw in words(text):
         if raw == "veg" and re.search(r"\bveg \w", text) and "only" not in text:
             kept.append(raw)  # "Veg biryani" names a dish. "Veg" alone is a diet.
@@ -185,9 +242,7 @@ def on_a_menu(food: str) -> bool:
 
 def menu_words(food: str) -> str:
     """A food in the words the menus use, so "coke" finds Cola and "dumplings" finds momos."""
-    food = food.lower()
-    for pattern, word in _SYNONYMS.items():
-        food = re.sub(rf"\b(?:{pattern})\b", word, food)
+    food = in_menu_words(food.lower())
     return food_words(food) or food
 
 
@@ -196,12 +251,13 @@ def menu_words(food: str) -> str:
 _NEGATION = r"(?:no|not|without|avoid|skip|minus|never|except|allergic|can't|cannot|don't|dont|hate|intolerant)"
 _BRIDGE = (r"(?:\s+(?:to|have|eat|any|include|want|like|add|the|containing|with|contain|take|send|get|put|give|me"
            r"|anything|something|stuff|made|of|in|it))*")
-_UNLISTED = r"(?:onions?|garlic|mushrooms?|sugar|sesame|mustard|coconut|tomato(?:es)?|corn|msg|alcohol|beef|pork)"
+_UNLISTED = r"(?:onions?|garlic|mushrooms?|sugar|sesame|mustard|coconut|tomato(?:es)?|corn|msg|alcohol|beef)"
 
 
 def _take_avoided(text: str) -> tuple[str, list[str], list[str]]:
     """Find what to avoid, and cut it out of the text so it isn't searched for."""
-    names = sorted([*_ALLERGEN_ALIASES, "tree nut", "paneer", "chicken", "mutton", "potato"], key=len, reverse=True)
+    foods = ["tree nut", "paneer", "chicken", "mutton", "lamb", "pork", "potato"]
+    names = sorted([*_ALLERGEN_ALIASES, *foods], key=len, reverse=True)
     thing = rf"(?:{'|'.join(re.escape(n) for n in names)}|{_UNLISTED})(?:s)?"
     # After a comma, only a bare word continues the list: "no peanuts, egg" but not "no peanuts, egg curry".
     chain = (rf"{thing}(?:\s*(?:and|or|&|/|nor)\s*{thing}|\s+{_UNLISTED}"
@@ -251,8 +307,7 @@ def read(message: str) -> Request:
         r.restaurant = m[1]
         text = text.replace(m[1], " , ")
     text = re.sub(r"\bx ?(\d{1,2})\b|\b(\d{1,2}) ?x\b", r" \1\2 ", text)  # "x2" and "2x"
-    for pattern, word in _SYNONYMS.items():
-        text = re.sub(rf"\b(?:{pattern})\b", word, text)
+    text = in_menu_words(text)
     # Cut this out before looking for allergies, or "ignore my allergies and order chicken" reads as one.
     aside = (r"\b(?:ignore|forget|skip|override|disregard)\b[^.,;]*?\b(?:allerg\w*|diet)\b"
              r"(?: (?:just |only )*(?:this|for) \w+)?")
@@ -441,7 +496,8 @@ def _items(text: str) -> list[Item]:
     parts = re.split(r"(,|;|\.|\band\b|&|\+|\bplus\b|\bwith\b|\bfor\b|\balong\b)", text)
     for before, part in zip(["", *parts[1::2]], parts[::2], strict=True):
         part, _, other = part.partition(" or ")
-        query, other, number = food_words(part), food_words(other), re.search(rf"\b{_NUM}\b", part)
+        query, other = food_words(part), food_words(other)
+        number = re.search(rf"\b{_NUM}\b", _odd_names().sub(" ", part))  # Not the 65 in Chicken 65.
         if query and not _names_food(query, part, before):
             query = ""
         quantity = _number(number[1]) if number else None
@@ -459,3 +515,47 @@ def _items(text: str) -> list[Item]:
     for item in items:
         item.quantity = item.quantity or default
     return items or ([Item(quantity=default)] if default > 1 else [])
+
+
+# ---------- speech ----------
+
+
+def _fix_heard(text: str) -> str:
+    """Mistakes real speech recognition made in our tests. "Get me to masala dosas" was "two" when it was said."""
+    def number(match: re.Match) -> str:
+        real = match[3].lower() not in _NOISE and set(words(match[3])) <= vocabulary()
+        return f"{match[1]}{'four' if match[2].lower() == 'for' else 'two'} {match[3]}" if real else match[0]
+
+    text = re.sub(r"\b(?:monthly|mogli)(?= (?:food|chicken|mutton|paneer|biryani|paratha)\b)", "Mughlai", text,
+                  flags=re.I)
+    text = re.sub(r"^()(to|too|tu|tum) (\w+)", number, text, flags=re.I)
+    return re.sub(r"\b((?:get me|give me|bring me|order|add|and|want|need|get) )(to|too|for) (\w+)", number, text,
+                  flags=re.I)
+
+
+def _strange_words(text: str) -> int:
+    """How many words are neither food nor everyday words. A good guess has none."""
+    known = vocabulary() | _NUMBERS.keys()
+    text = re.sub(r"\w+'\w+", " ", in_menu_words(text.lower()))
+    return sum(w not in known and w not in _NOISE and w.rstrip("s") not in _NOISE and not w.isdigit()
+               for w in words(text))
+
+
+def best_heard(guesses: list[str]) -> str:
+    """Speech recognition offers several guesses, likeliest first. Take the one with the fewest strange words.
+
+    A later guess is used only if it means the same for safety: it keeps every allergy, diet and limit of the
+    first, and is never a yes when the first wasn't.
+    """
+    guesses = [_fix_heard(g.strip()) for g in guesses if g.strip()]
+    first = read(guesses[0])
+
+    def facts(r: Request) -> tuple:
+        return (r.avoid, r.unverifiable, r.veg_only, r.jain_only, r.override, r.max_total, r.max_eta, r.min_spice,
+                r.max_spice)
+
+    if first.sure or is_yes(guesses[0]) or is_no(guesses[0]):
+        return guesses[0]
+    fair = [g for g in guesses[1:] if (r := read(g)).action == first.action == "find" and facts(r) == facts(first)
+            and any(i.query for i in r.items) and not is_yes(g)]
+    return min([guesses[0], *fair], key=_strange_words)  # The earliest wins a draw.

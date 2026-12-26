@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
-import { api, ApiError, type Cart, type Me, type Order } from "./api";
+import { api, ApiError, type Cart, type Me, type Order, SIGNED_OUT } from "./api";
 import { GenieFace } from "./GenieFace";
+import { useCurrentLocation } from "./location";
 import { ChatPage } from "./pages/Chat";
 import { ConnectPage } from "./pages/Connect";
 import { HomePage } from "./pages/Home";
@@ -14,12 +15,34 @@ import { isActive, Progress, rupees, type Shop, Ticket } from "./ui";
 export function App() {
   // undefined while we find out, null when signed out
   const [me, setMe] = useState<Me | null>();
+  const [notice, setNotice] = useState("");
+  const signedIn = useRef(false);
+  signedIn.current = Boolean(me);
   useEffect(() => {
+    // Ask again before signing anyone out: the refusal may be a late answer to someone who has since signed in.
+    const check = () => {
+      if (!signedIn.current) return;
+      api<Me>("/api/me").catch((e: Error) => {
+        if (!(e instanceof ApiError)) return; // The server can't be reached, which says nothing about the session.
+        setNotice("You were signed out, most likely because the server restarted. Start again below.");
+        setMe(null);
+      });
+    };
+    window.addEventListener(SIGNED_OUT, check);
     api<Me>("/api/me").then(setMe, () => setMe(null));
+    return () => window.removeEventListener(SIGNED_OUT, check);
   }, []);
   if (me === undefined) return <p className="loading">Opening Genie. The first visit in a while can take a minute.</p>;
-  if (me === null) return <WelcomePage onSignedIn={setMe} />;
+  if (me === null) return <WelcomePage notice={notice} onSignedIn={(user) => { setNotice(""); setMe(user); }} />;
   return <SignedIn key={me.email} me={me} setMe={setMe} />;
+}
+
+/** The cart as it will be once the server agrees. */
+function withQuantity(cart: Cart, dishId: string, quantity: number): Cart {
+  const items = cart.items
+    .map((line) => (line.dish_id === dishId ? { ...line, quantity, line_total: line.price * quantity } : line))
+    .filter((line) => line.quantity > 0);
+  return { ...cart, items, total: items.reduce((sum, line) => sum + line.line_total, 0) };
 }
 
 function SignedIn({ me, setMe }: { me: Me; setMe: (me: Me | null) => void }) {
@@ -48,19 +71,34 @@ function SignedIn({ me, setMe }: { me: Me; setMe: (me: Me | null) => void }) {
     return () => clearInterval(timer);
   }, [moving]);
 
-  async function changeQuantity(dishId: string, quantity: number, name = "", replaceCart = false) {
-    try {
-      setCart(await api<Cart>(`/api/cart/items/${dishId}`, "PUT", { quantity, replace_cart: replaceCart }));
-      setError("");
-      setClash(null);
-    } catch (e) {
-      if (e instanceof ApiError && e.code === "DIFFERENT_RESTAURANT") setClash({ id: dishId, name, quantity });
-      else setError((e as Error).message);
-    }
+  const moved = useCallback(async (user: Me) => {
+    setMe(user);
+    await refresh();
+  }, [setMe, refresh]);
+  const location = useCurrentLocation(me, moved);
+
+  // Quick taps are sent one after another, in order. The screen changes at once, and the last answer settles it.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const latest = useRef(0);
+  function changeQuantity(dishId: string, quantity: number, name = "", replaceCart = false) {
+    const mine = ++latest.current;
+    setCart((now) => now && withQuantity(now, dishId, quantity));
+    queue.current = queue.current.then(async () => {
+      try {
+        const saved = await api<Cart>(`/api/cart/items/${dishId}`, "PUT", { quantity, replace_cart: replaceCart });
+        if (mine === latest.current) setCart(saved);
+        setError("");
+        setClash(null);
+      } catch (e) {
+        if (e instanceof ApiError && e.code === "DIFFERENT_RESTAURANT") setClash({ id: dishId, name, quantity });
+        else setError((e as Error).message);
+        await refresh().catch(() => {}); // Show what the server really has.
+      }
+    });
   }
   const shop: Shop = {
     quantityOf: (id) => cart?.items.find((line) => line.dish_id === id)?.quantity ?? 0,
-    setQuantity: (dish, quantity) => void changeQuantity(dish.id, quantity, dish.name),
+    setQuantity: (dish, quantity) => changeQuantity(dish.id, quantity, dish.name),
   };
 
   async function logOut() {
@@ -97,11 +135,11 @@ function SignedIn({ me, setMe }: { me: Me; setMe: (me: Me | null) => void }) {
       </header>
       <main>
         <Routes>
-          <Route path="/" element={<HomePage me={me} shop={shop} />} />
+          <Route path="/" element={<HomePage key={`${me.address} ${me.city}`} me={me} shop={shop} location={location} />} />
           <Route path="/restaurant/:id" element={<RestaurantPage shop={shop} />} />
           <Route path="/genie" element={<ChatPage me={me} orders={orders} setCart={setCart} refresh={refresh} />} />
           <Route path="/orders" element={<OrdersPage orders={orders} refresh={refresh} />} />
-          <Route path="/profile" element={<ProfilePage me={me} setMe={setMe} refresh={refresh} />} />
+          <Route path="/profile" element={<ProfilePage me={me} setMe={setMe} refresh={refresh} location={location} />} />
           <Route path="/connect" element={<ConnectPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

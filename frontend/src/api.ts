@@ -11,6 +11,7 @@ export interface Me {
   budget: number;
   city: string;
   address: string;
+  current_location: boolean;
 }
 
 export interface CartLine {
@@ -77,7 +78,14 @@ export interface HomeRestaurant extends Restaurant {
   safe_dishes: number;
 }
 
+export interface HomeCuisine {
+  name: string;
+  group: "India" | "World" | "More";
+  dish: string;
+}
+
 export interface Home {
+  cuisines: HomeCuisine[];
   restaurants: HomeRestaurant[];
   popular: Dish[];
 }
@@ -140,6 +148,8 @@ export interface Options {
   diets: string[];
   allergens: string[];
   cities: Record<string, string[]>;
+  /** False on a free host, where accounts go when the server restarts. */
+  accounts_last: boolean;
 }
 
 export interface Persona {
@@ -159,6 +169,7 @@ export interface ProfileForm {
   city: string;
   area: string;
   street: string;
+  keep_location?: boolean;
 }
 
 /** FastAPI sends a sentence for our own errors, and a list for fields that fail validation. */
@@ -177,6 +188,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when the server refuses a request because it doesn't know this visitor. */
+export const SIGNED_OUT = "twiggy-signed-out";
+
 async function request(path: string, method: string, body?: unknown): Promise<Response> {
   let response: Response;
   try {
@@ -190,6 +204,8 @@ async function request(path: string, method: string, body?: unknown): Promise<Re
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
+    if (response.status === 401 && path !== "/api/me" && !path.startsWith("/api/auth/")) window.dispatchEvent(new Event(SIGNED_OUT));
+    if (response.status >= 500) throw new Error("The server is waking up or busy. Try again in a few seconds.");
     throw new ApiError(readError(problem), problem.code);
   }
   return response;
@@ -201,6 +217,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 }
 
 export type ChatEvent =
+  | { type: "heard"; heard: string }
   | { type: "text"; text: string }
   | { type: "tool"; step: Step }
   | { type: "options"; options: DishOption[] }
@@ -211,9 +228,12 @@ export type ChatEvent =
   | { type: "cart"; cart: Cart | null }
   | { type: "done" };
 
-/** Send one message to Genie and hand over each event as it arrives. */
-export async function chat(message: string, onEvent: (event: ChatEvent) => void): Promise<void> {
-  const response = await request("/api/chat", "POST", { message });
+/** Send one message to Genie and hand over each event as it arrives. `guesses` is for speech: see voice.ts. */
+export async function chat(message: string, guesses: string[], onEvent: (event: ChatEvent) => void): Promise<void> {
+  const response = await request("/api/chat", "POST", {
+    message: message.slice(0, 600),
+    guesses: guesses.map((guess) => guess.slice(0, 600)),
+  });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   for (;;) {

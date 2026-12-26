@@ -9,6 +9,8 @@ import time
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from app.places import NEARBY, NEARBY_POINT
+
 
 class Base(DeclarativeBase):
     pass
@@ -31,6 +33,11 @@ class User(Base):
     # False for automated tests, which see only the restaurants that came with the brief.
     extra_menu: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+    @property
+    def market(self) -> str:
+        """Whose restaurants this user sees: the city's, or the "Nearby" set. See places.locate."""
+        return NEARBY if (self.lat, self.lng) == NEARBY_POINT else self.city
 
 
 class Token(Base):

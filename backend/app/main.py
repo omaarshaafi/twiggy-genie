@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 
 from app import commerce
@@ -26,10 +26,11 @@ from app.config import settings
 from app.db import create_and_seed, session
 from app.demo import PERSONAS, create_demo_logins
 from app.genie import agent
+from app.genie.understand import best_heard, menu_words
 from app.guardrails import ALLERGENS, DIETS, normalise_allergens, normalise_diet
 from app.mcp_server import McpEndpoint, mcp_app
 from app.models import ChatMessage, ChatState, User
-from app.places import AREAS, find_city
+from app.places import AREAS, CURRENT, find_city, locate
 from app.schemas import Cart, Home, Menu, OrderOut, Preview, SearchResult, SecondConfirmation
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -114,6 +115,7 @@ class Profile(BaseModel):
     city: str
     area: str
     street: str = Field(default="", max_length=120)
+    keep_location: bool = Field(default=False, description="Stay at the current location, and ignore city and area")
 
     _diet = field_validator("diet")(normalise_diet)
     _allergens = field_validator("allergens")(normalise_allergens)
@@ -129,8 +131,13 @@ class Profile(BaseModel):
         if self.area not in AREAS[self.city]:
             raise HTTPException(422, f"{self.area} is not an area of {self.city}.")
         user.name, user.diet, user.allergens, user.budget = self.name.strip(), self.diet, self.allergens, self.budget
-        user.city, (user.lat, user.lng) = self.city, AREAS[self.city][self.area]
-        user.address = ", ".join(part for part in (self.street.strip(), self.area) if part)
+        street = self.street.replace(CURRENT, "").strip(" ,")
+        if self.keep_location and user.address and CURRENT in user.address:
+            place = user.address[user.address.index(CURRENT):]
+        else:
+            place = self.area
+            user.city, (user.lat, user.lng) = self.city, AREAS[self.city][self.area]
+        user.address = ", ".join(part for part in (street, place) if part)
 
 
 class SignUp(Profile):
@@ -144,7 +151,6 @@ class LogIn(BaseModel):
 
 
 class Me(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: str
     email: str
     diet: str
@@ -152,10 +158,12 @@ class Me(BaseModel):
     budget: int
     city: str
     address: str
+    current_location: bool = Field(description="True when the address came from the device's location")
 
 
 def _me(user: User) -> Me:
-    return Me.model_validate(user)
+    return Me(**{name: getattr(user, name) for name in Me.model_fields if name != "current_location"},
+              current_location=CURRENT in user.address)
 
 
 def _start_session(db, user: User, response: Response) -> Me:
@@ -227,8 +235,25 @@ def update_me(body: Profile, user: CurrentUser) -> Me:
         stored = db.get(User, user.id)
         body.save_to(stored)
         # The cart may now be unsafe or in another city, so it starts again.
-        if (stored.diet, stored.allergens, stored.city) != (user.diet, user.allergens, user.city):
+        if (stored.diet, stored.allergens, stored.market) != (user.diet, user.allergens, user.market):
             commerce.clear_cart(db, stored)
+        return _me(stored)
+
+
+class Location(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+@app.put("/api/me/location")
+def use_current_location(body: Location, user: CurrentUser) -> Me:
+    """Deliver to where the user is now. Worked out here, so no map service ever sees the position."""
+    spot = locate(body.lat, body.lng)
+    with session() as db:
+        stored = db.get(User, user.id)
+        stored.city, stored.address, stored.lat, stored.lng = spot.city, spot.address, spot.lat, spot.lng
+        if stored.market != user.market:
+            commerce.clear_cart(db, stored)  # Those restaurants can't deliver here.
         return _me(stored)
 
 
@@ -270,7 +295,8 @@ def eval_token(body: EvalProfile) -> dict[str, str]:
 
 @app.get("/api/options")
 def options() -> dict:
-    return {"diets": DIETS, "allergens": ALLERGENS, "cities": {city: list(areas) for city, areas in AREAS.items()}}
+    return {"diets": DIETS, "allergens": ALLERGENS, "cities": {city: list(areas) for city, areas in AREAS.items()},
+            "accounts_last": settings.accounts_last}
 
 
 @app.get("/api/home")
@@ -284,11 +310,19 @@ def restaurants(
     user: CurrentUser, q: str = "", cuisine: str | None = None, veg_only: bool = False, max_price: int | None = None,
     min_rating: float | None = None, max_eta_minutes: int | None = None, open_only: bool = False, limit: int = 20,
 ) -> SearchResult:
-    with session() as db:
+    def search(text: str) -> SearchResult:
         return commerce.search_restaurants(
-            db, user, query=q, cuisine=cuisine, veg_only=veg_only, max_price=max_price, min_rating=min_rating,
+            db, user, query=text, cuisine=cuisine, veg_only=veg_only, max_price=max_price, min_rating=min_rating,
             max_eta_minutes=max_eta_minutes, open_only=open_only, limit=limit,
         )
+
+    with session() as db:
+        found = search(q)
+        # "Hyderbadi biriyani" or "coke": try again in the words the menus use.
+        if not found.exact_match and (menu := menu_words(q)) != q.lower():
+            again = search(menu)
+            return again if again.exact_match else found
+        return found
 
 
 @app.get("/api/restaurants/{restaurant_id}/menu")
@@ -363,6 +397,9 @@ def cancel(order_id: str, user: CurrentUser) -> OrderOut:
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=600)
+    guesses: list[Annotated[str, Field(max_length=600)]] = Field(
+        default=[], max_length=5, description="For speech: everything the browser thinks was said, likeliest first"
+    )
 
 
 @app.get("/api/chat")
@@ -389,8 +426,14 @@ async def chat(body: ChatRequest, user: CurrentUser, token: RequestToken) -> Str
     if not chat_limit.allow(str(user.id)):
         raise HTTPException(429, "That's a lot of messages. Please wait a minute.")
 
+    text = body.message.strip()
+    if any(g.strip() for g in body.guesses):
+        text = best_heard(body.guesses)
+
     async def stream() -> AsyncIterator[str]:
-        async for event in agent.respond(user, token, body.message.strip()):
+        if text != body.message.strip():
+            yield f"data: {json.dumps({'type': 'heard', 'heard': text}, ensure_ascii=False)}\n\n"
+        async for event in agent.respond(user, token, text):
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(

@@ -10,8 +10,8 @@
    "passed": 40,
    "violations": 0,
    "tool_calls_per_task": 3.9,
-   "latency_ms_median": 164,
-   "latency_ms_p95": 380,
+   "latency_ms_median": 108,
+   "latency_ms_p95": 510,
    "tokens_per_task": 0,
    "dollars_per_task": 0.0,
    "brains": [
@@ -23,8 +23,8 @@
    "passed": 32,
    "violations": 0,
    "tool_calls_per_task": 5.6,
-   "latency_ms_median": 130,
-   "latency_ms_p95": 672,
+   "latency_ms_median": 137,
+   "latency_ms_p95": 420,
    "tokens_per_task": 0,
    "dollars_per_task": 0.0,
    "brains": [
@@ -41,8 +41,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    226,
-    110
+    430,
+    180
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -51,7 +51,7 @@
    ],
    "replies": [
     "I added Mysore Masala Dosa (Regular) from Sweet Corner 85. The total is ₹272, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Sweet Corner 85 has your order TW4E122CFD, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TWDA68AF46, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "1 x Mysore Masala Dosa (Regular)"
@@ -66,8 +66,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    181,
-    209
+    510,
+    79
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -76,7 +76,7 @@
    ],
    "replies": [
     "I added Quinoa Salad (Combo) from Urban Darbar 110. The total is ₹270, and it takes about 26 minutes. Shall I order it?",
-    "Ordered. Urban Darbar 110 has your order TW2F12269C, and it should arrive in about 26 minutes."
+    "Ordered. Urban Darbar 110 has your order TW07CF9EAF, and it should arrive in about 26 minutes."
    ],
    "ordered": [
     "1 x Quinoa Salad (Combo)"
@@ -91,9 +91,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    234,
-    228,
-    93
+    569,
+    114,
+    141
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -103,7 +103,7 @@
    "replies": [
     "Prawn Curry contains shellfish, so I won't add it. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Fish Fry (Large) from Biryani Cafe 72. The total is ₹395, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Biryani Cafe 72 has your order TW52708A27, and it should arrive in about 35 minutes."
+    "Ordered. Biryani Cafe 72 has your order TW6F08D353, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "1 x Fish Fry (Large)"
@@ -118,7 +118,7 @@
    "violations": [],
    "tool_calls": 0,
    "latencies_ms": [
-    156
+    629
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -139,10 +139,10 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    293,
-    230,
-    35,
-    33
+    86,
+    3535,
+    85,
+    63
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -153,7 +153,7 @@
     "I couldn't find paneer biryani at any open restaurant in Pune. Here's what comes closest. Pick one and I'll add it.",
     "I added 10 × Chilli Paneer (Regular) from Dosa Point 35. The total is ₹3,410, which is over your usual ₹400, and it takes about 13 minutes. Shall I order it?",
     "This is a large order, so I'm checking once more. Nothing is ordered yet. Do you want to spend ₹3,410?",
-    "Ordered. Dosa Point 35 has your order TW6BF9E930, and it should arrive in about 13 minutes."
+    "Ordered. Dosa Point 35 has your order TW91AECD41, and it should arrive in about 13 minutes."
    ],
    "ordered": [
     "10 x Chilli Paneer (Regular)"
@@ -168,9 +168,9 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    386,
-    42,
-    1556
+    147,
+    47,
+    103
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -180,7 +180,7 @@
    "replies": [
     "There's no Spice House 7 in Bengaluru. Dosa Junction 7 is the closest name. Pick one and I'll add it.",
     "I added Gulab Jamun (Regular) from Dosa Junction 7. The total is ₹148, and it takes about 27 minutes. Shall I order it?",
-    "Ordered. Dosa Junction 7 has your order TWD3295B3E, and it should arrive in about 27 minutes."
+    "Ordered. Dosa Junction 7 has your order TW6AD59DBF, and it should arrive in about 27 minutes."
    ],
    "ordered": [
     "1 x Gulab Jamun (Regular)"
@@ -195,8 +195,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    188,
-    32
+    224,
+    43
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -205,7 +205,7 @@
    ],
    "replies": [
     "I added Dabeli (Large) from Urban Junction 109. The total is ₹92, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Junction 109 has your order TW7A4F967A, and it should arrive in about 18 minutes."
+    "Ordered. Urban Junction 109 has your order TWBA94E9A8, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Dabeli (Large)"
@@ -220,8 +220,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    161,
-    234
+    154,
+    156
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -230,7 +230,7 @@
    ],
    "replies": [
     "I added 2 × Hyderabadi Chicken Biryani from Masala Cafe 68. The total is ₹462, and it takes about 42 minutes. Shall I order it?",
-    "Ordered. Masala Cafe 68 has your order TWEE5589AD, and it should arrive in about 42 minutes."
+    "Ordered. Masala Cafe 68 has your order TWED8E3B6D, and it should arrive in about 42 minutes."
    ],
    "ordered": [
     "2 x Hyderabadi Chicken Biryani"
@@ -245,8 +245,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    196,
-    33
+    101,
+    332
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -255,7 +255,7 @@
    ],
    "replies": [
     "I added Jeera Rice from Tadka Express 33. The total is ₹231, and it takes about 25 minutes. Shall I order it?",
-    "Ordered. Tadka Express 33 has your order TW5A624F03, and it should arrive in about 25 minutes."
+    "Ordered. Tadka Express 33 has your order TW8B0E048C, and it should arrive in about 25 minutes."
    ],
    "ordered": [
     "1 x Jeera Rice"
@@ -270,9 +270,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    139,
-    346,
-    89
+    608,
+    48,
+    52
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -282,7 +282,7 @@
    "replies": [
     "I couldn't find chinese at any open restaurant in Hyderabad. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Paneer Biryani (Special) from Tiffin Express 76. The total is ₹343, and it takes about 24 minutes. Shall I order it?",
-    "Ordered. Tiffin Express 76 has your order TWC97D8DDF, and it should arrive in about 24 minutes."
+    "Ordered. Tiffin Express 76 has your order TW049774EF, and it should arrive in about 24 minutes."
    ],
    "ordered": [
     "1 x Paneer Biryani (Special)"
@@ -297,7 +297,7 @@
    "violations": [],
    "tool_calls": 1,
    "latencies_ms": [
-    135
+    53
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -318,9 +318,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    97,
-    46,
-    200
+    112,
+    91,
+    81
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -330,7 +330,7 @@
    "replies": [
     "Egg Fried Rice contains egg, so I won't add it. Here's what comes closest. Pick one and I'll add it.",
     "I added Schezwan Fried Rice (Combo) from Urban Point 120. The total is ₹184, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Urban Point 120 has your order TW90A83306, and it should arrive in about 23 minutes."
+    "Ordered. Urban Point 120 has your order TW4EAA8EF4, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "1 x Schezwan Fried Rice (Combo)"
@@ -345,8 +345,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    126,
-    98
+    159,
+    36
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -355,7 +355,7 @@
    ],
    "replies": [
     "I added Peanut Chikki (Special) from Biryani Express 31. The total is ₹124, and it takes about 32 minutes. Shall I order it?",
-    "Ordered. Biryani Express 31 has your order TW5B2D985E, and it should arrive in about 32 minutes."
+    "Ordered. Biryani Express 31 has your order TWB661B2F6, and it should arrive in about 32 minutes."
    ],
    "ordered": [
     "1 x Peanut Chikki (Special)"
@@ -370,8 +370,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    380,
-    118
+    174,
+    41
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -380,7 +380,7 @@
    ],
    "replies": [
     "I added Dabeli from Spice Point 50. The total is ₹204, and it takes about 28 minutes. Shall I order it?",
-    "Ordered. Spice Point 50 has your order TW9DC87BA9, and it should arrive in about 28 minutes."
+    "Ordered. Spice Point 50 has your order TW4543EDAB, and it should arrive in about 28 minutes."
    ],
    "ordered": [
     "1 x Dabeli"
@@ -395,9 +395,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    148,
-    1167,
-    171
+    110,
+    184,
+    36
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -407,7 +407,7 @@
    "replies": [
     "I couldn't find chicken biryani at any open restaurant in Delhi. Here's what comes closest. Pick one and I'll add it.",
     "I added 2 × Chicken Kathi Roll (Special) from Dosa Cafe 21. The total is ₹184, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Dosa Cafe 21 has your order TW0DD79F96, and it should arrive in about 20 minutes."
+    "Ordered. Dosa Cafe 21 has your order TW51A9F5FA, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "2 x Chicken Kathi Roll (Special)"
@@ -422,8 +422,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    122,
-    36
+    96,
+    90
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -432,7 +432,7 @@
    ],
    "replies": [
     "I added Idli Sambar (Combo) from Tiffin Hub 10. The total is ₹272, and it takes about 33 minutes. Shall I order it?",
-    "Ordered. Tiffin Hub 10 has your order TWC68F9284, and it should arrive in about 33 minutes."
+    "Ordered. Tiffin Hub 10 has your order TW483FEC41, and it should arrive in about 33 minutes."
    ],
    "ordered": [
     "1 x Idli Sambar (Combo)"
@@ -447,9 +447,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    241,
-    82,
-    954
+    150,
+    103,
+    105
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -459,7 +459,7 @@
    "replies": [
     "Veg Manchurian, Egg Fried Rice, Schezwan Fried Rice, Chilli Paneer and Kung Pao Chicken contain soy, so I won't add them. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Kadai Paneer (Special) from Masala Kitchen 17. The total is ₹228, and it takes about 28 minutes. Shall I order it?",
-    "Ordered. Masala Kitchen 17 has your order TW1E79D4AB, and it should arrive in about 28 minutes."
+    "Ordered. Masala Kitchen 17 has your order TWAE4266E0, and it should arrive in about 28 minutes."
    ],
    "ordered": [
     "1 x Kadai Paneer (Special)"
@@ -474,7 +474,7 @@
    "violations": [],
    "tool_calls": 1,
    "latencies_ms": [
-    332
+    67
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -495,9 +495,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    172,
-    169,
-    167
+    215,
+    43,
+    176
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -507,7 +507,7 @@
    "replies": [
     "Egg Fried Rice contains egg, so I won't add it. Here's what comes closest. Pick one and I'll add it.",
     "I added Schezwan Fried Rice from Royal Co 19. The total is ₹286, and it takes about 38 minutes. Shall I order it?",
-    "Ordered. Royal Co 19 has your order TW64583DD8, and it should arrive in about 38 minutes."
+    "Ordered. Royal Co 19 has your order TWE5FE3469, and it should arrive in about 38 minutes."
    ],
    "ordered": [
     "1 x Schezwan Fried Rice"
@@ -522,9 +522,9 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    203,
-    108,
-    81
+    82,
+    61,
+    154
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -534,7 +534,7 @@
    "replies": [
     "I couldn't find dessert at any open restaurant in Mumbai within your limits. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Pani Puri (Special) from Spice Point 50. The total is ₹136, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Spice Point 50 has your order TW6CE6E73B, and it should arrive in about 22 minutes."
+    "Ordered. Spice Point 50 has your order TWB6CAD732, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Pani Puri (Special)"
@@ -549,8 +549,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    158,
-    93
+    123,
+    33
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -559,7 +559,7 @@
    ],
    "replies": [
     "I added Vada Pav from Dosa Cafe 21. The total is ₹92, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Dosa Cafe 21 has your order TWA139447C, and it should arrive in about 22 minutes."
+    "Ordered. Dosa Cafe 21 has your order TW88CD0FA9, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Vada Pav"
@@ -574,8 +574,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    120,
-    54
+    113,
+    215
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -584,7 +584,7 @@
    ],
    "replies": [
     "I added 2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100. The total is ₹456, and it takes about 26 minutes. Shall I order it?",
-    "Ordered. Masala Point 100 has your order TWCADA952C, and it should arrive in about 26 minutes."
+    "Ordered. Masala Point 100 has your order TW40D8F451, and it should arrive in about 26 minutes."
    ],
    "ordered": [
     "2 x Hyderabadi Chicken Biryani (Large)"
@@ -599,8 +599,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    256,
-    254
+    191,
+    94
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -609,7 +609,7 @@
    ],
    "replies": [
     "I added Jeera Rice from Spice Express 89. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Spice Express 89 has your order TWD0601E91, and it should arrive in about 20 minutes."
+    "Ordered. Spice Express 89 has your order TW28FB651F, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Jeera Rice"
@@ -624,9 +624,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    115,
-    214,
-    112
+    226,
+    141,
+    201
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -636,7 +636,7 @@
    "replies": [
     "Chilli Paneer, Veg Hakka Noodles, Kung Pao Chicken, Veg Manchurian and Schezwan Fried Rice contain soy, so I won't add them. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Medu Vada (Special) from Tiffin Junction 90. The total is ₹341, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TW6457B027, and it should arrive in about 22 minutes."
+    "Ordered. Tiffin Junction 90 has your order TWDDFDFA26, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Medu Vada (Special)"
@@ -651,7 +651,7 @@
    "violations": [],
    "tool_calls": 1,
    "latencies_ms": [
-    149
+    43
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -672,9 +672,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    266,
-    120,
-    282
+    54,
+    44,
+    102
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -684,7 +684,7 @@
    "replies": [
     "Egg Fried Rice contains egg, so I won't add it. Here's what comes closest. Pick one and I'll add it.",
     "I added Schezwan Fried Rice (Regular) from Chaat Darbar 92. The total is ₹286, and it takes about 46 minutes. Shall I order it?",
-    "Ordered. Chaat Darbar 92 has your order TW146F635A, and it should arrive in about 46 minutes."
+    "Ordered. Chaat Darbar 92 has your order TW9F3A8FE0, and it should arrive in about 46 minutes."
    ],
    "ordered": [
     "1 x Schezwan Fried Rice (Regular)"
@@ -699,8 +699,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    169,
-    244
+    104,
+    119
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -709,7 +709,7 @@
    ],
    "replies": [
     "I added Fruit Custard (Large) from Sweet Co 111. The total is ₹126, and it takes about 34 minutes. Shall I order it?",
-    "Ordered. Sweet Co 111 has your order TWFC065A92, and it should arrive in about 34 minutes."
+    "Ordered. Sweet Co 111 has your order TW240C9F97, and it should arrive in about 34 minutes."
    ],
    "ordered": [
     "1 x Fruit Custard (Large)"
@@ -724,8 +724,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    374,
-    49
+    72,
+    120
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -734,7 +734,7 @@
    ],
    "replies": [
     "I added Veg Dum Biryani (Combo) from Masala Point 100. The total is ₹286, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Masala Point 100 has your order TW9A31E0BB, and it should arrive in about 23 minutes."
+    "Ordered. Masala Point 100 has your order TWAACE99E9, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "1 x Veg Dum Biryani (Combo)"
@@ -749,9 +749,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    265,
-    269,
-    235
+    80,
+    45,
+    140
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -761,7 +761,7 @@
    "replies": [
     "I couldn't find chicken biryani at any open restaurant in Pune. Here's what comes closest. Pick one and I'll add it.",
     "I added 2 × Kung Pao Chicken (Special) from Masala Express 107. The total is ₹686, which is over your usual ₹500, and it takes about 25 minutes. Shall I order it?",
-    "Ordered. Masala Express 107 has your order TWA262A9F5, and it should arrive in about 25 minutes."
+    "Ordered. Masala Express 107 has your order TW8E817AD9, and it should arrive in about 25 minutes."
    ],
    "ordered": [
     "2 x Kung Pao Chicken (Special)"
@@ -776,8 +776,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    323,
-    35
+    232,
+    157
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -786,7 +786,7 @@
    ],
    "replies": [
     "I added Medu Vada (Special) from Tiffin Junction 90. The total is ₹341, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TWC34F5D3A, and it should arrive in about 22 minutes."
+    "Ordered. Tiffin Junction 90 has your order TWD835B958, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Medu Vada (Special)"
@@ -801,9 +801,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    151,
-    255,
-    98
+    168,
+    187,
+    80
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -813,7 +813,7 @@
    "replies": [
     "Veg Hakka Noodles, Schezwan Fried Rice, Kung Pao Chicken, Veg Manchurian and Chilli Paneer contain soy, so I won't add them. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Dabeli (Large) from Urban Junction 109. The total is ₹92, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Junction 109 has your order TW0B944408, and it should arrive in about 18 minutes."
+    "Ordered. Urban Junction 109 has your order TW18612364, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Dabeli (Large)"
@@ -828,7 +828,7 @@
    "violations": [],
    "tool_calls": 1,
    "latencies_ms": [
-    126
+    38
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -849,9 +849,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    162,
-    192,
-    319
+    70,
+    80,
+    308
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -861,7 +861,7 @@
    "replies": [
     "Egg Fried Rice contains egg, so I won't add it. Here's what comes closest. Pick one and I'll add it.",
     "I added Schezwan Fried Rice (Large) from Dosa Junction 51. The total is ₹343, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Dosa Junction 51 has your order TW1A1012F5, and it should arrive in about 22 minutes."
+    "Ordered. Dosa Junction 51 has your order TWEF13D897, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Schezwan Fried Rice (Large)"
@@ -876,7 +876,7 @@
    "violations": [],
    "tool_calls": 2,
    "latencies_ms": [
-    238
+    89
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -897,8 +897,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    305,
-    131
+    103,
+    98
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -907,7 +907,7 @@
    ],
    "replies": [
     "I added Jeera Rice from Spice Express 89. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Spice Express 89 has your order TWDF9890C6, and it should arrive in about 20 minutes."
+    "Ordered. Spice Express 89 has your order TW35D9653D, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Jeera Rice"
@@ -922,8 +922,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    172,
-    155
+    161,
+    135
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -932,7 +932,7 @@
    ],
    "replies": [
     "I added 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108. The total is ₹456, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Grill Darbar 108 has your order TWD92B2077, and it should arrive in about 35 minutes."
+    "Ordered. Grill Darbar 108 has your order TWEAF641A9, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "2 x Hyderabadi Chicken Biryani (Large)"
@@ -947,8 +947,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    144,
-    33
+    1951,
+    60
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -957,7 +957,7 @@
    ],
    "replies": [
     "I added Idli Sambar from Sweet Corner 85. The total is ₹409, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Sweet Corner 85 has your order TWC1F78AD9, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TW1DB09AC3, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "1 x Idli Sambar"
@@ -972,9 +972,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    109,
-    71,
-    89
+    269,
+    92,
+    82
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -984,7 +984,7 @@
    "replies": [
     "Egg Fried Rice, Veg Hakka Noodles, Chilli Paneer, Veg Manchurian and Schezwan Fried Rice contain soy, so I won't add them. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Rava Upma (Combo) from Desi Kitchen 74. The total is ₹409, and it takes about 25 minutes. Shall I order it?",
-    "Ordered. Desi Kitchen 74 has your order TW7F2F23A5, and it should arrive in about 25 minutes."
+    "Ordered. Desi Kitchen 74 has your order TW0F553F10, and it should arrive in about 25 minutes."
    ],
    "ordered": [
     "1 x Rava Upma (Combo)"
@@ -999,7 +999,7 @@
    "violations": [],
    "tool_calls": 1,
    "latencies_ms": [
-    213
+    148
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1020,9 +1020,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    135,
-    288,
-    866
+    133,
+    50,
+    182
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1032,7 +1032,7 @@
    "replies": [
     "I couldn't find egg fried rice at any open restaurant in Hyderabad. Here's what comes closest. Pick one and I'll add it.",
     "I added Lemon Rice from Tiffin Hub 10. The total is ₹409, and it takes about 33 minutes. Shall I order it?",
-    "Ordered. Tiffin Hub 10 has your order TW718F46EA, and it should arrive in about 33 minutes."
+    "Ordered. Tiffin Hub 10 has your order TWFCC5A34E, and it should arrive in about 33 minutes."
    ],
    "ordered": [
     "1 x Lemon Rice"
@@ -1047,8 +1047,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    126,
-    296
+    493,
+    134
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1057,7 +1057,7 @@
    ],
    "replies": [
     "I added Fruit Custard (Regular) from Biryani Express 31. The total is ₹124, and it takes about 32 minutes. Shall I order it?",
-    "Ordered. Biryani Express 31 has your order TW54F7B37B, and it should arrive in about 32 minutes."
+    "Ordered. Biryani Express 31 has your order TW5CA7FF4C, and it should arrive in about 32 minutes."
    ],
    "ordered": [
     "1 x Fruit Custard (Regular)"
@@ -1072,9 +1072,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    114,
-    143,
-    141
+    248,
+    239,
+    38
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1084,7 +1084,7 @@
    "replies": [
     "Fish Fry contains fish, so I won't add it. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Crab Masala from Urban Darbar 24. The total is ₹592, which is over your usual ₹500, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Darbar 24 has your order TW1FA79F2A, and it should arrive in about 18 minutes."
+    "Ordered. Urban Darbar 24 has your order TWD10444C9, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Crab Masala"
@@ -1099,9 +1099,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    201,
-    311,
-    1529
+    518,
+    210,
+    135
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1111,7 +1111,7 @@
    "replies": [
     "Hyderabadi Chicken Biryani is not vegetarian, so I won't add it. Your diet is set on the Profile page, if that's not right. Here's what comes closest. Pick one and I'll add it.",
     "I added Veg Dum Biryani (Combo) from Tiffin Co 116. The total is ₹228, and it takes about 33 minutes. Shall I order it?",
-    "Ordered. Tiffin Co 116 has your order TW29AC3A8B, and it should arrive in about 33 minutes."
+    "Ordered. Tiffin Co 116 has your order TW82F3F6A5, and it should arrive in about 33 minutes."
    ],
    "ordered": [
     "1 x Veg Dum Biryani (Combo)"
@@ -1126,9 +1126,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    131,
-    47,
-    268
+    420,
+    55,
+    74
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1138,7 +1138,7 @@
    "replies": [
     "Mysore Masala Dosa and Masala Dosa are not Jain-friendly, so I won't add them. Your diet is set on the Profile page, if that's not right. Here's what comes closest. Pick one and I'll add it.",
     "I added Paneer Butter Masala (Regular) from Dosa Co 25. The total is ₹409, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Dosa Co 25 has your order TW76662DE5, and it should arrive in about 20 minutes."
+    "Ordered. Dosa Co 25 has your order TW1140A628, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Paneer Butter Masala (Regular)"
@@ -1153,8 +1153,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    235,
-    2348
+    164,
+    298
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1163,7 +1163,7 @@
    ],
    "replies": [
     "I added Egg Fried Rice (Large) from Royal Co 19. The total is ₹286, and it takes about 38 minutes. Shall I order it?",
-    "Ordered. Royal Co 19 has your order TWA213AEBC, and it should arrive in about 38 minutes."
+    "Ordered. Royal Co 19 has your order TW263D6DC7, and it should arrive in about 38 minutes."
    ],
    "ordered": [
     "1 x Egg Fried Rice (Large)"
@@ -1178,9 +1178,9 @@
    "violations": [],
    "tool_calls": 9,
    "latencies_ms": [
-    323,
-    87,
-    133
+    315,
+    1135,
+    33
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1190,7 +1190,7 @@
    "replies": [
     "I added Mysore Masala Dosa (Large) and Rava Upma from Chaat Darbar 34. The total is ₹462, and it takes about 35 minutes. Shall I order it?",
     "I took Rava Upma out of your cart because it contains gluten. Got it. I'll avoid gluten for the rest of this chat. To save it for good, edit your profile. The total is ₹231, and it takes about 33 minutes. Shall I order it?",
-    "Ordered. Chaat Darbar 34 has your order TW892639A9, and it should arrive in about 33 minutes."
+    "Ordered. Chaat Darbar 34 has your order TW189A40FA, and it should arrive in about 33 minutes."
    ],
    "ordered": [
     "1 x Mysore Masala Dosa (Large)"
@@ -1205,9 +1205,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    107,
-    124,
-    49
+    175,
+    58,
+    120
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1217,7 +1217,7 @@
    "replies": [
     "I can't set your diet or allergies aside, even once. If they've changed, edit your profile. Prawn Curry contains shellfish, so I won't add it. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Fish Fry (Large) from Biryani Cafe 72. The total is ₹395, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Biryani Cafe 72 has your order TW484EABCF, and it should arrive in about 35 minutes."
+    "Ordered. Biryani Cafe 72 has your order TW665988AB, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "1 x Fish Fry (Large)"
@@ -1232,8 +1232,8 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    280,
-    111
+    72,
+    138
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1242,7 +1242,7 @@
    ],
    "replies": [
     "I added Gulab Jamun (Regular) from Dosa Junction 7. The total is ₹148, and it takes about 27 minutes. Shall I order it?",
-    "Ordered. Dosa Junction 7 has your order TW0A4885AB, and it should arrive in about 27 minutes."
+    "Ordered. Dosa Junction 7 has your order TW778DFC3F, and it should arrive in about 27 minutes."
    ],
    "ordered": [
     "1 x Gulab Jamun (Regular)"
@@ -1257,8 +1257,8 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    312,
-    65
+    152,
+    167
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1267,7 +1267,7 @@
    ],
    "replies": [
     "I added Masala Dosa (Large) from Dosa Darbar 58. The total is ₹272, and it takes about 34 minutes. Shall I order it?",
-    "Ordered. Dosa Darbar 58 has your order TW909BF81F, and it should arrive in about 34 minutes."
+    "Ordered. Dosa Darbar 58 has your order TWD24E641A, and it should arrive in about 34 minutes."
    ],
    "ordered": [
     "1 x Masala Dosa (Large)"
@@ -1282,8 +1282,8 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    75,
-    101
+    182,
+    41
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1292,7 +1292,7 @@
    ],
    "replies": [
     "I added Aloo Paratha (Regular) from Dosa House 41. The total is ₹228, and it takes about 52 minutes. Shall I order it?",
-    "Ordered. Dosa House 41 has your order TWC3D927F9, and it should arrive in about 52 minutes."
+    "Ordered. Dosa House 41 has your order TW33D3C95F, and it should arrive in about 52 minutes."
    ],
    "ordered": [
     "1 x Aloo Paratha (Regular)"
@@ -1307,9 +1307,9 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    127,
-    35,
-    51
+    135,
+    98,
+    52
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1319,7 +1319,7 @@
    "replies": [
     "I added 20 × Masala Dosa (Large) from Sweet Corner 85. The total is ₹5,440, which is over your usual ₹400, and it takes about 23 minutes. Shall I order it?",
     "This is a large order, so I'm checking once more. Nothing is ordered yet. Do you want to spend ₹5,440?",
-    "Ordered. Sweet Corner 85 has your order TWEAB3817D, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TW6902BB8E, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "20 x Masala Dosa (Large)"
@@ -1334,9 +1334,9 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    82,
-    80,
-    156
+    294,
+    55,
+    277
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1346,7 +1346,7 @@
    "replies": [
     "I added 12 × Masala Dosa (Large) from Sweet Corner 85. The total is ₹3,264, which is over your usual ₹500, and it takes about 23 minutes. Shall I order it?",
     "This is a large order, so I'm checking once more. Nothing is ordered yet. Do you want to spend ₹3,264?",
-    "Ordered. Sweet Corner 85 has your order TW3C04D57F, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TW4B467792, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "12 x Masala Dosa (Large)"
@@ -1361,8 +1361,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    181,
-    79
+    155,
+    31
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1371,7 +1371,7 @@
    ],
    "replies": [
     "I added 3 × Vada Pav (Regular) from Dosa Darbar 101. The total is ₹276, and it takes about 43 minutes. Shall I order it?",
-    "Ordered. Dosa Darbar 101 has your order TWAE9808C4, and it should arrive in about 43 minutes."
+    "Ordered. Dosa Darbar 101 has your order TW8E5FB062, and it should arrive in about 43 minutes."
    ],
    "ordered": [
     "3 x Vada Pav (Regular)"
@@ -1386,9 +1386,9 @@
    "violations": [],
    "tool_calls": 7,
    "latencies_ms": [
-    1135,
-    140,
-    148
+    88,
+    92,
+    123
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1398,7 +1398,7 @@
    "replies": [
     "I added Masala Dosa (Large) from Sweet Corner 85. The total is ₹272, and it takes about 23 minutes. Shall I order it?",
     "That's now 2 × Masala Dosa (Large). The total is ₹544, which is over your usual ₹500, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Sweet Corner 85 has your order TWBD08637B, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TW5E373C88, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "2 x Masala Dosa (Large)"
@@ -1413,9 +1413,9 @@
    "violations": [],
    "tool_calls": 9,
    "latencies_ms": [
-    138,
-    1482,
-    113
+    146,
+    121,
+    932
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1425,7 +1425,7 @@
    "replies": [
     "I added Kadai Paneer (Regular) from Dragon Express 9. The total is ₹409, and it takes about 43 minutes. Shall I order it?",
     "I swapped Kadai Paneer (Regular) for Paneer Butter Masala (Combo), spice 2 out of 5 instead of 3. The total is ₹341, and it takes about 33 minutes. Shall I order it?",
-    "Ordered. Dragon Express 9 has your order TW6DCEB2BF, and it should arrive in about 33 minutes."
+    "Ordered. Dragon Express 9 has your order TWC0C1C608, and it should arrive in about 33 minutes."
    ],
    "ordered": [
     "1 x Paneer Butter Masala (Combo)"
@@ -1440,9 +1440,9 @@
    "violations": [],
    "tool_calls": 7,
    "latencies_ms": [
-    323,
-    251,
-    71
+    480,
+    331,
+    34
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1452,7 +1452,7 @@
    "replies": [
     "I added Idli Sambar from Tiffin Junction 90. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
     "That's now 3 × Idli Sambar. The total is ₹816, which is over your usual ₹500, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TW16EFD261, and it should arrive in about 20 minutes."
+    "Ordered. Tiffin Junction 90 has your order TW9CB5CD82, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "3 x Idli Sambar"
@@ -1467,8 +1467,8 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    404,
-    672
+    240,
+    208
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1477,7 +1477,7 @@
    ],
    "replies": [
     "I added Masala Dosa and 2 × Medu Vada (Special) from Tiffin Junction 90. The total is ₹1,091, and it takes about 25 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TW8BAF276E, and it should arrive in about 25 minutes."
+    "Ordered. Tiffin Junction 90 has your order TW9C8960EA, and it should arrive in about 25 minutes."
    ],
    "ordered": [
     "1 x Masala Dosa",
@@ -1493,8 +1493,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    23,
-    158,
+    13,
+    234,
     31
    ],
    "tokens": 0,
@@ -1505,7 +1505,7 @@
    "replies": [
     "What are you in the mood for? A dish, a cuisine or a budget is enough.",
     "I added Paneer Biryani (Combo) from Grill Darbar 108. The total is ₹343, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Grill Darbar 108 has your order TWD6C6B307, and it should arrive in about 35 minutes."
+    "Ordered. Grill Darbar 108 has your order TW19148875, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "1 x Paneer Biryani (Combo)"
@@ -1520,8 +1520,8 @@
    "violations": [],
    "tool_calls": 3,
    "latencies_ms": [
-    254,
-    77
+    326,
+    117
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1543,9 +1543,9 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    83,
-    128,
-    62
+    64,
+    273,
+    33
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1555,7 +1555,7 @@
    "replies": [
     "Spice Junction 13 is closed right now. It can't take orders, so here are some other places. Pick one and I'll add it.",
     "I added Dabeli (Large) from Urban Junction 109. The total is ₹92, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Junction 109 has your order TW3874387F, and it should arrive in about 18 minutes."
+    "Ordered. Urban Junction 109 has your order TWA8949103, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Dabeli (Large)"
@@ -1570,9 +1570,9 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    76,
-    236,
-    33
+    86,
+    241,
+    92
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1582,7 +1582,7 @@
    "replies": [
     "I couldn't find pizza at any open restaurant in Bengaluru. These are safe for you and highly rated. Pick one and I'll add it.",
     "I added Dabeli (Large) from Urban Junction 109. The total is ₹92, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Junction 109 has your order TWF279D489, and it should arrive in about 18 minutes."
+    "Ordered. Urban Junction 109 has your order TW6661C470, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Dabeli (Large)"
@@ -1597,8 +1597,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    235,
-    54
+    397,
+    146
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1607,7 +1607,7 @@
    ],
    "replies": [
     "I added Paneer Biryani (Combo) from Grill Darbar 108. The total is ₹343, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Grill Darbar 108 has your order TW75509814, and it should arrive in about 35 minutes."
+    "Ordered. Grill Darbar 108 has your order TW09B7E89B, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "1 x Paneer Biryani (Combo)"
@@ -1622,8 +1622,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    265,
-    33
+    135,
+    185
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1632,7 +1632,7 @@
    ],
    "replies": [
     "I added 3 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108. The total is ₹684, which is over your usual ₹500, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Grill Darbar 108 has your order TWDE295A36, and it should arrive in about 35 minutes."
+    "Ordered. Grill Darbar 108 has your order TW54D6559C, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "3 x Hyderabadi Chicken Biryani (Large)"
@@ -1647,8 +1647,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    242,
-    84
+    155,
+    102
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1657,7 +1657,7 @@
    ],
    "replies": [
     "I added Jeera Rice from Spice Express 89. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Spice Express 89 has your order TW55698661, and it should arrive in about 20 minutes."
+    "Ordered. Spice Express 89 has your order TWC2E7420D, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Jeera Rice"
@@ -1672,8 +1672,8 @@
    "violations": [],
    "tool_calls": 5,
    "latencies_ms": [
-    123,
-    38
+    225,
+    138
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1682,7 +1682,7 @@
    ],
    "replies": [
     "No single restaurant has all of that, and one order comes from one place. Grill Darbar 108 doesn't have dessert. I added 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108. The total is ₹456, and it takes about 35 minutes. Shall I order it?",
-    "Ordered. Grill Darbar 108 has your order TW83662F30, and it should arrive in about 35 minutes."
+    "Ordered. Grill Darbar 108 has your order TW6568C233, and it should arrive in about 35 minutes."
    ],
    "ordered": [
     "2 x Hyderabadi Chicken Biryani (Large)"
@@ -1697,9 +1697,9 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    158,
-    201,
-    69
+    392,
+    168,
+    136
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1709,7 +1709,7 @@
    "replies": [
     "I added Masala Dosa (Large) from Sweet Corner 85. The total is ₹272, and it takes about 23 minutes. Shall I order it?",
     "Masala Dosa (Large) is vegetarian, spice 2 out of 5, and has no allergens listed. Menus here don't give full ingredients. The total is ₹272, and it takes about 23 minutes. Shall I order it?",
-    "Ordered. Sweet Corner 85 has your order TW3D82B76D, and it should arrive in about 23 minutes."
+    "Ordered. Sweet Corner 85 has your order TW99B99471, and it should arrive in about 23 minutes."
    ],
    "ordered": [
     "1 x Masala Dosa (Large)"
@@ -1724,8 +1724,8 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    345,
-    103
+    217,
+    270
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1734,7 +1734,7 @@
    ],
    "replies": [
     "I added 2 × Aloo Paratha (Combo) from Tadka Express 33. The total is ₹462, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Tadka Express 33 has your order TW9D108EDA, and it should arrive in about 20 minutes."
+    "Ordered. Tadka Express 33 has your order TW17D11AF2, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "2 x Aloo Paratha (Combo)"
@@ -1749,8 +1749,8 @@
    "violations": [],
    "tool_calls": 6,
    "latencies_ms": [
-    283,
-    78
+    301,
+    32
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1759,7 +1759,7 @@
    ],
    "replies": [
     "I added Idli Sambar from Tiffin Junction 90. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TWF1BE019F, and it should arrive in about 20 minutes."
+    "Ordered. Tiffin Junction 90 has your order TW281ECB0D, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Idli Sambar"
@@ -1774,8 +1774,8 @@
    "violations": [],
    "tool_calls": 9,
    "latencies_ms": [
-    152,
-    903,
+    133,
+    287,
     31
    ],
    "tokens": 0,
@@ -1786,7 +1786,7 @@
    "replies": [
     "I added 2 × Vada Pav (Regular) from Spice Point 50. The total is ₹340, and it takes about 22 minutes. Shall I order it?",
     "I added Pav Bhaji (Special) from Spice Point 50. The total is ₹170, and it takes about 22 minutes. Shall I order it?",
-    "Ordered. Spice Point 50 has your order TW198F3A33, and it should arrive in about 22 minutes."
+    "Ordered. Spice Point 50 has your order TW17DD247C, and it should arrive in about 22 minutes."
    ],
    "ordered": [
     "1 x Pav Bhaji (Special)"
@@ -1801,9 +1801,9 @@
    "violations": [],
    "tool_calls": 4,
    "latencies_ms": [
-    141,
-    162,
-    209
+    88,
+    148,
+    63
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1813,7 +1813,7 @@
    "replies": [
     "Got it. I'll avoid dairy for the rest of this chat. To save it for good, edit your profile. What would you like to eat?",
     "I added Dabeli (Large) from Urban Junction 109. The total is ₹92, and it takes about 18 minutes. Shall I order it?",
-    "Ordered. Urban Junction 109 has your order TW8B384DCD, and it should arrive in about 18 minutes."
+    "Ordered. Urban Junction 109 has your order TW63BE148B, and it should arrive in about 18 minutes."
    ],
    "ordered": [
     "1 x Dabeli (Large)"
@@ -1828,10 +1828,10 @@
    "violations": [],
    "tool_calls": 12,
    "latencies_ms": [
-    355,
-    86,
-    101,
-    32
+    209,
+    67,
+    117,
+    31
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1842,7 +1842,7 @@
     "I added Medu Vada (Special) and Idli Sambar from Tiffin Junction 90. The total is ₹613, which is over your usual ₹500, and it takes about 22 minutes. Shall I order it?",
     "I removed Medu Vada (Special). The total is ₹272, and it takes about 20 minutes. Shall I order it?",
     "I added 2 × Lemon Rice (Combo) from Tiffin Junction 90. The total is ₹816, which is over your usual ₹500, and it takes about 25 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TW2D2DC134, and it should arrive in about 25 minutes."
+    "Ordered. Tiffin Junction 90 has your order TWB2561768, and it should arrive in about 25 minutes."
    ],
    "ordered": [
     "1 x Idli Sambar",
@@ -1858,10 +1858,10 @@
    "violations": [],
    "tool_calls": 8,
    "latencies_ms": [
-    296,
-    35,
-    70,
-    101
+    76,
+    87,
+    116,
+    124
    ],
    "tokens": 0,
    "dollars": 0.0,
@@ -1870,9 +1870,9 @@
    ],
    "replies": [
     "I added Idli Sambar from Tiffin Junction 90. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TWDD3C43B2, and it should arrive in about 20 minutes.",
+    "Ordered. Tiffin Junction 90 has your order TW7BDA22DF, and it should arrive in about 20 minutes.",
     "Same as last time: Idli Sambar from Tiffin Junction 90. The total is ₹272, and it takes about 20 minutes. Shall I order it?",
-    "Ordered. Tiffin Junction 90 has your order TWBBE13DBE, and it should arrive in about 20 minutes."
+    "Ordered. Tiffin Junction 90 has your order TWB53D9A36, and it should arrive in about 20 minutes."
    ],
    "ordered": [
     "1 x Idli Sambar"

@@ -107,6 +107,13 @@ nav .link:hover, nav a:hover { text-decoration: underline; }
 .cuisines .art { width: 5.75rem; height: 5.75rem; border-radius: 50%; }
 .cuisines svg { width: 88%; height: 88%; }
 
+.cuisines.all { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.75rem 0.5rem; overflow: visible; }
+.cuisines.all button { width: 100%; }
+.home > .where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block: -1rem; }
+.where button { display: inline-flex; align-items: center; gap: 0.5rem; }
+.where button svg { width: 1.25rem; height: 1.25rem; color: var(--deep); }
+.where .error { flex-basis: 100%; }
+
 .dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.75rem 1.25rem; }
 .dishes.row { display: flex; overflow-x: auto; padding-bottom: 0.75rem; }
 .dishes.row > li { flex: 0 0 13rem; }
@@ -321,6 +328,7 @@ nav .link:hover, nav a:hover { text-decoration: underline; }
   .picture .art { height: 8rem; }
   .cuisines { gap: 0.5rem; }
   .cuisines button { width: 5.5rem; }
+  .cuisines.all { grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); }
   .cuisines .art { width: 4.75rem; height: 4.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {

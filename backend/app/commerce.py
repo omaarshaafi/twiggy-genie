@@ -11,20 +11,23 @@ import secrets
 import time
 from collections import defaultdict
 from datetime import UTC, datetime
+from functools import lru_cache
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.extra_menu import cuisines
 from app.guardrails import allergens_in, normalise_allergens, unsafe_reason
 from app.models import CartItem, Confirmation, Dish, Order, OrderEvent, OrderItem, Restaurant, User
-from app.places import distance_km, travel_minutes
+from app.places import NEARBY, distance_km, travel_minutes
 from app.schemas import (
     Blocked,
     Cart,
     CartLine,
     DishOut,
     Home,
+    HomeCuisine,
     HomeDish,
     HomeRestaurant,
     Menu,
@@ -68,8 +71,9 @@ def _eta(user: User, dish: Dish) -> int:
 
 def _restaurant_out(user: User, r: Restaurant) -> RestaurantOut:
     return RestaurantOut(
-        id=r.id, name=r.name, city=r.city, cuisine=r.cuisine, rating=r.rating, price_band=r.price_band,
-        is_open=r.is_open, open_hours=r.open_hours, distance_km=round(_distance(user, r), 1),
+        id=r.id, name=r.name, city=user.city if r.city == NEARBY else r.city, cuisine=r.cuisine,
+        rating=r.rating, price_band=r.price_band, is_open=r.is_open, open_hours=r.open_hours,
+        distance_km=round(_distance(user, r), 1),
     )
 
 
@@ -89,8 +93,13 @@ _FILLER = set(
 
 def words(text: str) -> list[str]:
     """Lower-case words with a simple plural removed, so "biryanis" finds "Biryani"."""
-    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
-            for w in re.findall(r"[a-z0-9]+", text.lower())]
+    return list(_split_words(text))
+
+
+@lru_cache(maxsize=8192)  # A search reads the same few thousand names each time.
+def _split_words(text: str) -> tuple[str, ...]:
+    return tuple(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+                 for w in re.findall(r"[a-z0-9]+", text.lower()))
 
 
 def _is_match(query: list[str], dish: Dish) -> bool:
@@ -135,7 +144,7 @@ def search_restaurants(
     exact_match set to false, so an assistant can offer them honestly.
     """
     avoid = normalise_allergens(exclude_allergens or [])
-    statement = select(Dish).join(Restaurant).where(Restaurant.city == user.city)
+    statement = select(Dish).join(Restaurant).where(Restaurant.city == user.market)
     if not user.extra_menu:
         statement = statement.where(Restaurant.extra.is_(False))
     if open_only:
@@ -201,7 +210,7 @@ def _no_match_note(
 ) -> str:
     if not wanted:
         return "Nothing fits these filters."
-    for r in db.scalars(select(Restaurant).where(Restaurant.city == user.city, Restaurant.is_open.is_(False))):
+    for r in db.scalars(select(Restaurant).where(Restaurant.city == user.market, Restaurant.is_open.is_(False))):
         if all(w in words(r.name) for w in wanted):
             return f"{r.name} is closed right now."
     if blocked:
@@ -218,9 +227,19 @@ def base_name(name: str) -> str:
 
 def is_meal(name: str, cuisine: str) -> bool:
     """Not a sweet, a drink or a side. For when we choose what to show, not when the user names a dish."""
-    side = r"\b(?:naan|roti|parotta|raita|chips|fries|bread|soup|cola|soda|chai|coffee)\b"
+    side = (r"\b(?:naan|(?:rumali|phulka|mandua|sel|tandoori|bajra) roti|(?<!kothu )parotta|raita"
+            r"|(?:lachha|warqi) paratha|(?<!fish )chips|fries|bread|soup|cola|soda|chai"
+            r"|coffee|tea|lassi|lemonade|tarik|kahwa|white|sheermal|rice pilaf|sauerkraut|pretzel"
+            r"|croissant|pita|dip|injera|biscuit|cornbread|tostones|patacones|plantain|sakinalu|haak saag)\b")
     sweet = (r"\b(?:doi|rasgulla|sandesh|payasam|shrikhand|poli|ghevar|jalebi|baklava|kunafa|tiramisu|cake|churros"
-             r"|sticky|ice cream|smoothie|fruit)\b")
+             r"|sticky|ice cream|smoothie|fruit|meetha|tukda|(?:ph|f)irni|pinni|jigarthanda|mysore pak|peda"
+             r"|mangalore buns"
+             r"|garijalu|zarda|malpua|thekua|khaja|poda|rasabali|pitha|kheer|maska|custard|mithai|mawa bati|halwa"
+             r"|delight|loukoumades|brulee|eclair|macarons|strudel|scones|pudding|nata|paczki|cinnamon bun"
+             r"|pastry|pisang goreng"
+             r"|kaya toast|kachang|halo|flan|watalappan|gajrela|chomchom|basbousa|om ali|puff puff|brigadeiro"
+             r"|acai|grilled pineapple|leche"
+             r"|alfajores|beignets|shave ice|pavlova|sakkarai pongal|cheesecake)\b")
     return cuisine not in ("Desserts", "Beverages") and not re.search(f"{side}|{sweet}", name.lower())
 
 
@@ -240,7 +259,7 @@ def get_menu(db: Session, user: User, restaurant_id: str) -> Menu:
 
 def home(db: Session, user: User) -> Home:
     """What the home page shows: every restaurant in the city, nearest first, and well-rated dishes to start from."""
-    statement = select(Dish).join(Restaurant).where(Restaurant.city == user.city)
+    statement = select(Dish).join(Restaurant).where(Restaurant.city == user.market)
     if not user.extra_menu:
         statement = statement.where(Restaurant.extra.is_(False))
     menus: dict[str, list[Dish]] = defaultdict(list)
@@ -251,7 +270,8 @@ def home(db: Session, user: User) -> Home:
         safe = sorted((d for d in menu if not unsafe_reason(user, d)), key=lambda d: (-d.rating, d.id))
         cards.append(HomeRestaurant(
             **_restaurant_out(user, menu[0].restaurant).model_dump(), safe_dishes=len(safe),
-            eta_minutes=min(_eta(user, d) for d in menu), from_price=min((d.price for d in safe), default=None),
+            eta_minutes=min(d.prep_minutes for d in menu) + travel_minutes(_distance(user, menu[0].restaurant)),
+            from_price=min((d.price for d in safe), default=None),
             dishes=list(dict.fromkeys(base_name(d.name) for d in sorted(
                 safe or menu, key=lambda d: not is_meal(d.name, d.restaurant.cuisine))))[:4],
         ))
@@ -269,7 +289,15 @@ def home(db: Session, user: User) -> Home:
                 **_dish_fields(user, dish), restaurant_id=dish.restaurant_id, restaurant_name=dish.restaurant.name,
                 cuisine=dish.restaurant.cuisine,
             ))
-    return Home(restaurants=cards, popular=popular)
+    # One picture for each cuisine: a dish this user can eat, from the nearest place that has one.
+    pictures: dict[str, str] = {}
+    for card in sorted(cards, key=lambda r: not r.safe_dishes):
+        pictures.setdefault(card.cuisine, card.dishes[0])
+    groups = {c.name: c.group for c in cuisines()}
+    return Home(
+        restaurants=cards, popular=popular,
+        cuisines=[HomeCuisine(name=n, group=groups.get(n, "More"), dish=d) for n, d in sorted(pictures.items())],
+    )
 
 
 # ---------- cart ----------
@@ -307,10 +335,9 @@ def _check_can_order(user: User, dish: Dish, also_avoid: list[str] | None = None
         raise ShopError(code, f"{dish.name} {reason}, so it can't go in this user's cart.", dish_id=dish.id)
     if not restaurant.is_open:
         raise ShopError("RESTAURANT_CLOSED", f"{restaurant.name} is closed and isn't taking orders.")
-    if restaurant.city != user.city:
-        raise ShopError(
-            "OUT_OF_AREA", f"{restaurant.name} is in {restaurant.city}, and this user's address is in {user.city}."
-        )
+    if restaurant.city != user.market:
+        place = "somewhere else" if restaurant.city == NEARBY else f"in {restaurant.city}"
+        raise ShopError("OUT_OF_AREA", f"{restaurant.name} is {place}, and this user's address is in {user.city}.")
 
 
 def add_to_cart(
