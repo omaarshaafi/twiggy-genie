@@ -183,3 +183,20 @@ def test_the_model_may_use_words_the_menus_do_not(monkeypatch):
     request = asyncio.run(llm.read("a plate of dumplings and two cokes", [], [], llm.Usage()))
     assert [(i.query, i.quantity) for i in request.items] == [("momo", 1), ("cola", 2)]
     assert "Momos" in fake.bodies[0]["messages"][0]["content"], "the model must be told every cuisine"
+
+
+def test_the_rules_fill_in_a_dish_the_model_left_out(user, monkeypatch):
+    # Seen with a real model: "a dessert under 150" was read as only a price limit.
+    asha = user()
+    FakeModel(monkeypatch, FORM | {"max_total": 300})
+    assert "Dosa" in asha.chat("a masala dosa under 300")["preview"]["cart"]["items"][0]["name"]
+
+
+def test_a_model_may_not_speak_about_allergens(user, monkeypatch):
+    # Seen with a real model: "Highest rating, likely soy-free, fits dietary restrictions."
+    asha = user(city="Chennai")
+    options = asha.call("search_restaurants", query="biryani", max_price=500, limit=20)["restaurants"]
+    FakeModel(monkeypatch, FORM | {"items": [{"query": "biryani", "quantity": 1}]},
+              {"dish_id": options[1]["dishes"][0]["id"], "why": "Highest rating, likely soy-free"})
+    reply = asha.chat("something with layered rice and masala")
+    assert reply["preview"] and "soy" not in reply["text"] and "Highest" not in reply["text"]

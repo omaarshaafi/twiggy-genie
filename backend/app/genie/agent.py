@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from app.commerce import MAX_QUANTITY, base_name, is_meal, words
 from app.db import session
 from app.genie import llm
-from app.genie.understand import Item, Request, is_no, is_yes, read
+from app.genie.understand import Item, Request, is_no, is_yes, on_a_menu, read
 from app.models import ChatMessage, ChatState, User
 
 log = logging.getLogger("genie")
@@ -226,6 +226,11 @@ class Turn:
         model.jain_only |= rules.jain_only
         model.diet_stated = rules.diet_stated
         model.restaurant = rules.restaurant or model.restaurant
+        # Models sometimes leave out what was plainly said, such as "chinese" in "chinese food, no soy".
+        if model.action == rules.action == "find" and not model.items:
+            model.items = [i for i in rules.items if on_a_menu(i.query)]
+        if model.min_spice is None and model.max_spice is None:
+            model.min_spice, model.max_spice = rules.min_spice, rules.max_spice
         if rules.max_total is not None:
             model.max_total = min(rules.max_total, model.max_total or rules.max_total)
         if rules.max_eta is not None:

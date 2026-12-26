@@ -178,6 +178,11 @@ def food_words(text: str) -> str:
     return " ".join(kept) if kept != ["veg"] else ""
 
 
+def on_a_menu(food: str) -> bool:
+    """Whether every word is one that some menu uses."""
+    return all(w in vocabulary() for w in words(food))
+
+
 def menu_words(food: str) -> str:
     """A food in the words the menus use, so "coke" finds Cola and "dumplings" finds momos."""
     food = food.lower()

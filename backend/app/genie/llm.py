@@ -6,6 +6,7 @@ decides what happens next. Groq and Gemini both speak the OpenAI chat format, so
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 
@@ -15,6 +16,7 @@ from pydantic import ValidationError
 from app.config import settings
 from app.extra_menu import extra_menu
 from app.genie.understand import Request, menu_words
+from app.guardrails import ALLERGENS
 
 log = logging.getLogger("genie.llm")
 
@@ -201,6 +203,8 @@ _PICK_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["dish_id", "why"],
     "properties": {"dish_id": {"type": "string"}, "why": {"type": "string"}},
 }
+# Only code may speak about allergens, diet or health. A model once called a dish "likely soy-free".
+_CLAIMS = re.compile(rf"\b(?:allerg|diet|safe|health|contain|vegan|veg|jain|suit)|\bfree\b|{'|'.join(ALLERGENS)}", re.I)
 _PICK_SYSTEM = """Pick the one dish that best fits what the user asked for. Every dish listed is already safe for
 the user and within their limits. Judge fit first, then rating, then time. Give its id, and say why in at most
 12 plain words, using only facts from the list. Do not mention health benefits, safety or ordering."""
@@ -212,4 +216,5 @@ async def pick(message: str, dishes: list[dict], usage: Usage) -> tuple[str, str
     answer = await _ask(_PICK_SYSTEM, context, "choice", _PICK_SCHEMA, usage)
     if not answer or answer.get("dish_id") not in {d["id"] for d in dishes}:
         return None
-    return answer["dish_id"], str(answer.get("why", "")).strip()[:140]
+    why = str(answer.get("why", "")).strip()[:140]
+    return answer["dish_id"], "" if _CLAIMS.search(why) else why
