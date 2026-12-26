@@ -1,0 +1,8 @@
+fastapi==0.168.5
+httpx==0.29.0
+httpx2==2.18.2
+mcp==2.4.1
+psycopg[binary]==3.3.11
+python-dotenv==1.2.5
+sqlalchemy==2.1.10
+uvicorn[standard]==0.58.0

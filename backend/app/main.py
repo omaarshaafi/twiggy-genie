@@ -371,9 +371,14 @@ def new_chat(user: CurrentUser) -> None:
         db.execute(delete(ChatState).where(ChatState.user_id == user.id))
 
 
-@app.post("/api/chat", dependencies=[limit(40)])
+chat_limit = RateLimit(30)  # For each user, not each address, so people sharing a network don't block each other.
+
+
+@app.post("/api/chat")
 async def chat(body: ChatRequest, user: CurrentUser, token: RequestToken) -> StreamingResponse:
     """One message to Genie. The answer is a stream of server-sent events, one for each step."""
+    if not chat_limit.allow(str(user.id)):
+        raise HTTPException(429, "That's a lot of messages. Please wait a minute.")
 
     async def stream() -> AsyncIterator[str]:
         async for event in agent.respond(user, token, body.message.strip()):
