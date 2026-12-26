@@ -10,6 +10,7 @@ Each message goes through four steps:
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -178,7 +179,8 @@ class Turn:
         waiting = self.state.get("waiting") or {}
         if is_yes(self.text):
             return await self._yes(waiting)
-        cancels = "cancel" in self.text.lower() and waiting.get("kind") in ("order", "replace")
+        cancels = ("cancel" in self.text.lower() and waiting.get("kind") in ("order", "replace")
+                   and not read(self.text).items)
         if is_no(self.text) or cancels:
             return self._no(waiting)
         self.state["waiting"] = None  # Any other message ends the wait. Only a fresh preview starts a new one.
@@ -202,7 +204,7 @@ class Turn:
             "quantity": self._quantity, "swap": self._swap, "remove": self._remove, "clear": self._clear,
             "cart": self._show_cart, "menu": self._menu, "track": self._track, "cancel": self._cancel,
             "pick": self._pick, "more": self._more, "checkout": self._checkout, "chat": self._chat, "find": self._find,
-            "note": self._note,
+            "note": self._note, "about": self._about, "repeat": self._repeat,
         }
         try:
             await actions[request.action](request)
@@ -219,7 +221,7 @@ class Turn:
         if model is None:
             return rules
         model.avoid = sorted({*rules.avoid, *read_avoid(model.avoid)})
-        model.unverifiable = rules.unverifiable
+        model.unverifiable, model.override = rules.unverifiable, rules.override
         model.veg_only |= rules.veg_only
         model.jain_only |= rules.jain_only
         model.diet_stated = rules.diet_stated
@@ -237,6 +239,8 @@ class Turn:
         self.state["avoid"] = sorted(known | new)
         if r.diet_stated:
             self.state["diet"] = "jain" if r.jain_only else "veg"
+        if r.override:
+            self.say("I can't set your diet or allergies aside, even once. If they've changed, edit your profile.")
         if r.unverifiable:
             self.say(f"Menus here don't list {listed(r.unverifiable, 'or')}, so I can't promise a dish is free of it.")
         if new or r.diet_stated:
@@ -254,6 +258,7 @@ class Turn:
     # ---------- finding food ----------
 
     async def _find(self, r: Request) -> None:
+        r = self._refine(r)
         if r.is_vague and not self.state.get("asked"):
             # Nothing to search on, so ask. Only once: a second vague answer gets a suggestion instead.
             self.state |= {"asked": True, "options": []}
@@ -261,18 +266,20 @@ class Turn:
             return self.say("What are you in the mood for? A dish, a cuisine or a budget is enough.")
         quantity = self.state.pop("quantity", None)
         self.state["asked"] = False
+        if r.restaurant and not await self._go_to_restaurant(r):
+            return None
         if len(r.items) > 1:
             return await self._find_several(r)
         item = r.items[0] if r.items else Item(quantity=r.quantity or 1)
         if quantity and item.quantity == 1:
             item.quantity = quantity  # From an earlier "make it two" with nothing to double.
         item.quantity = min(item.quantity, MAX_QUANTITY)
-        if r.restaurant and not await self._go_to_restaurant(r):
-            return None
-
         self.state["last"] = r.model_dump(exclude_defaults=True)
         self.state["seen"] = []
-        found = await self._search(r, item)
+        found = await self._search_here(r, item) or await self._search(r, item)
+        if item.other and not found["exact_match"]:
+            item = item.model_copy(update={"query": item.other})
+            found = await self._search(r, item)
         dishes = _flatten(found)
         if not dishes and r.max_total is not None:
             return await self._over_limit(r, item)
@@ -286,6 +293,14 @@ class Turn:
             return self._offer(dishes, item.quantity)
         best, why = await self._best(r, dishes)
         await self._add(best, item.quantity, dishes, why=why, instead=r.instead)
+
+    def _refine(self, r: Request) -> Request:
+        """ "OK, 40 minutes is fine" names no dish, so it changes a limit on the last search."""
+        last = self.state.get("last") or {}
+        limited = r.max_eta or r.max_total or r.min_rating
+        if r.items or not limited or not last.get("items") or re.search(r"\b(?:some|any)thing\b", self.text.lower()):
+            return r
+        return Request.model_validate(last | r.model_dump(exclude_defaults=True) | {"items": last["items"]})
 
     async def _over_limit(self, r: Request, item: Item) -> None:
         """Nothing at all fits the user's limits. Say what would, but don't offer to go over by ourselves."""
@@ -317,6 +332,15 @@ class Turn:
             self.say(f"There's no {name} in {self.user.city}. Here are some good places nearby.")
         self._offer(_flatten(found), r.items[0].quantity if r.items else 1)
         return False
+
+    async def _search_here(self, r: Request, item: Item) -> dict | None:
+        """One order is one restaurant, so an extra dish is looked for first where the cart already has food from."""
+        place = self.state.get("cart_place")
+        if not place or not item.query or r.restaurant or r.instead or r.browse:
+            return None
+        here = r.model_copy(update={"restaurant": place, "max_total": r.max_total or 100_000})
+        found = await self._search(here, item)
+        return found if found["exact_match"] else None
 
     async def _search(self, r: Request, item: Item, **more) -> dict:
         filters = {
@@ -354,18 +378,19 @@ class Turn:
     async def _find_several(self, r: Request) -> None:
         """Several dishes must come from one restaurant, because one cart is one restaurant."""
         total = sum(i.quantity for i in r.items)
-        found = [await self._search(r.model_copy(update={"max_total": None}), i,
-                                    max_price=r.max_total // total if r.max_total else None) if r.max_total else
-                 await self.call("search_restaurants", query=i.query, veg_only=r.veg_only, jain_only=r.jain_only,
-                                 max_eta_minutes=r.max_eta, min_spice=r.min_spice, max_spice=r.max_spice, limit=20)
-                 for i in r.items]
+        found = [await self.call("search_restaurants", query=i.query, veg_only=r.veg_only, jain_only=r.jain_only,
+                                 max_price=r.max_total // total if r.max_total else None, max_eta_minutes=r.max_eta,
+                                 min_spice=r.min_spice, max_spice=r.max_spice, min_rating=r.min_rating,
+                                 restaurant_id=r.restaurant, limit=20) for i in r.items]
         by_place = [{d["restaurant_id"]: d for d in reversed(_flatten(f))} if f["exact_match"] else {} for f in found]
         places = {place for dishes in by_place for place in dishes}
         if not places:
-            self.say(f"I couldn't find {listed([i.query for i in r.items])} in {self.user.city}.")
+            self.say(f"I couldn't find {listed([i.query for i in r.items], 'or')} in {self.user.city}{_limits(r)}.")
             return self._offer(_flatten(found[0]), r.items[0].quantity)
         covered = {place: sum(place in dishes for dishes in by_place) for place in places}
-        place = max(places, key=lambda p: (covered[p], -min(d[p]["eta_minutes"] for d in by_place if p in d), p))
+        old, old_names = self.state.get("cart_place"), self.state.get("cart_names") or []
+        soonest = {p: min(dishes[p]["eta_minutes"] for dishes in by_place if p in dishes) for p in places}
+        place = max(places, key=lambda p: (covered[p], p == old, -soonest[p], p))
         cart, missing = None, []
         for item, dishes in zip(r.items, by_place, strict=True):
             if place in dishes:
@@ -374,6 +399,8 @@ class Turn:
             else:
                 missing.append(item.query)
         self._remember_cart(cart)
+        if old and old != place:
+            self.say(f"One order is one restaurant, so this replaces {listed(old_names)} in your cart.")
         if missing:
             self.say(f"No single restaurant has all of that, and one order comes from one place. "
                      f"{cart['restaurant_name']} doesn't have {listed(missing, 'or')}.")
@@ -440,9 +467,13 @@ class Turn:
 
     def _remember_cart(self, cart: dict | None) -> None:
         self.state["cart_names"] = [i["name"] for i in (cart or {}).get("items", [])]
+        self.state["cart_place"] = (cart or {}).get("restaurant_id")
 
     async def _add(self, dish: dict, quantity: int, others: list[dict], why: str = "", instead: bool = False) -> None:
         """Add a dish and show the preview. Asks first if that would throw away another restaurant's cart."""
+        if self.state.get("cart_names") and re.search(r"\b(?:instead|cancel)\b", self.text.lower()):
+            for line in (await self.call("view_cart"))["items"]:
+                await self._set(line["dish_id"], 0)
         try:
             cart = await self.call("add_to_cart", dish_id=dish["id"], quantity=quantity, replace_cart=instead)
         except Refused as refusal:
@@ -543,7 +574,10 @@ class Turn:
         for place in (cart["restaurant_id"], None) if alone else (cart["restaurant_id"],):
             found = await self.call("search_restaurants", query=query, restaurant_id=place, veg_only=r.veg_only,
                                     jain_only=r.jain_only, limit=20, **limits)
-            dishes = [d for d in _flatten(found) if base_name(d["name"]) != base_name(line["name"])]
+            # Another size of the same dish is a good answer to "cheaper" or "make it mild", but not to "swap it".
+            same_is_fine = r.change is not None and not r.target
+            dishes = [d for d in _flatten(found) if d["id"] != line["dish_id"]
+                      and (same_is_fine or base_name(d["name"]) != base_name(line["name"]))]
             if dishes and found["exact_match"]:
                 break
         else:
@@ -569,6 +603,30 @@ class Turn:
             await self._preview()
         else:
             self.say("Your cart is empty. What would you like to eat?")
+
+    async def _about(self, r: Request) -> None:
+        """Answer a question about the food in the cart, using only what the menu says."""
+        cart = await self._cart_or_ask()
+        if not cart:
+            return self.say("Your cart is empty. Name a dish and I'll look it up.")
+        kinds = {"veg": "vegetarian", "egg": "made with egg", "nonveg": "not vegetarian"}
+        for line in cart["items"]:
+            has = f"contains {listed(line['allergens']).replace('_', ' ')}" if line["allergens"] else (
+                "has no allergens listed")
+            self.say(f"{line['name']} is {kinds[line['veg_type']]}, spice {line['spice_level']} out of 5, and {has}.")
+        self.say("Menus here don't give full ingredients.")
+        await self._preview()
+
+    async def _repeat(self, r: Request) -> None:
+        """Put the last order in the cart again. Every dish goes through the same checks as a new one."""
+        order, cart = await self.call("track_order"), None
+        for line in order["items"]:
+            cart = await self.call("add_to_cart", dish_id=line["dish_id"], quantity=line["quantity"],
+                                   replace_cart=cart is None)
+        self._remember_cart(cart)
+        self.say(f"Same as last time: {listed([times(i['quantity'], i['name']) for i in cart['items']])} "
+                 f"from {cart['restaurant_name']}.")
+        await self._preview()
 
     async def _menu(self, r: Request) -> None:
         if r.restaurant:

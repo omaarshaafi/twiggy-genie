@@ -18,12 +18,13 @@ from app.guardrails import _ALLERGEN_ALIASES, normalise_allergens
 
 Action = Literal[
     "find", "quantity", "swap", "remove", "clear", "cart", "menu", "track", "cancel", "pick", "more", "checkout",
-    "chat", "note",
+    "chat", "note", "about", "repeat",
 ]
 
 
 class Item(BaseModel):
     query: str = ""
+    other: str = Field("", description="What to look for if there is no such dish, from 'idli or dosa'")
     quantity: int = 1
 
 
@@ -46,6 +47,7 @@ class Request(BaseModel):
     unverifiable: list[str] = Field([], description="Things to avoid that menus don't list, such as onion")
     veg_only: bool = False
     jain_only: bool = False
+    override: bool = Field(False, description="The user asked to set their allergies or diet aside")
     diet_stated: bool = Field(False, description="The diet is about the person, so it lasts for the whole chat")
     instead: bool = Field(False, description="Replace what is in the cart")
     surprise: bool = Field(False, description="The user asked Genie to choose")
@@ -103,30 +105,43 @@ _NUMBERS = {
 _NOISE = set(
     "a about actually again all also am an and another any anything are around arrive arrives as at bad be because "
     "been best big bit bring but buy by can can't cannot come could craving cravings day deliver delivered delivery "
-    "delicious did dinner dish dishes do does doing don't dont each eat eating else every everyone family feel feeling "
-    "find first food foods for friends from fun get gets getting give go gonna good got great guys had has have having "
-    "he hello help here hey hi home hot how hungry i i'd i'll i'm i've if in instead into is it item items its just "
-    "kind know lah later let let's like little look looking love lunch make maybe me meal meals mind mood more most "
-    "much my near nearby need new nice no non not now of off office ok okay on only option options or order ordering "
-    "other our out over parcel party people per person place plate plates please portion portions prefer pure quick "
-    "quickly really recommend recommendation restaurant restaurants right same see send serving servings she should "
-    "show so some someone something soon spice spicy starving still suggest suggestion sure surprise take tasty team "
-    "thank thanks that that's the them then there these they thing think this those to today together tomorrow "
-    "tonight too try u um us up vegetarian very wanna want wanted wants was way we we're what what's whatever when "
-    "where which who will with within without work would y'all yes yet you your yum yummy breakfast brunch supper "
-    "evening morning afternoon night drink rupees rs inr minutes mins min hour star stars rated rating extra allergic "
-    "allergy allergies jain vegan veg nonveg eggetarian free light healthy cheap cheaper fast price budget under below "
-    "less than max maximum least total cost costs worth bucks swap replace change remove delete add plus kids my "
-    "myself wife husband mom dad friend colleague colleagues guests person's half".split()
+    "delicious did dinner dish dishes do does doing don't dont each eat eating else every everyone family feel "
+    "feeling find first food foods for friends from fun get gets getting give go gonna good got great guys had has "
+    "have having he hello help here hey hi home hot how hungry i i'd i'll i'm i've if in instead into is it item "
+    "items its just kind know lah later let let's like little look looking love lunch make maybe me meal meals mind "
+    "mood more most much my near nearby need new nice no non not now of off office ok okay on only option options or "
+    "order ordering other our out over parcel party people per person place plate plates please portion portions "
+    "prefer pure quick quickly really recommend recommendation restaurant restaurants right same see send serving "
+    "servings she should show so some someone something soon spice spicy starving still suggest suggestion sure "
+    "surprise take tasty team thank thanks that that's the them then there these they thing think this those to today "
+    "together tomorrow tonight too try u um us up vegetarian very wanna want wanted wants was way we we're what "
+    "what's whatever when where which who will with within without work would y'all yes yet you your yum yummy "
+    "breakfast brunch supper evening morning afternoon night drink rupees rs inr minutes mins min hour star stars "
+    "rated rating extra allergic allergy allergies jain vegan veg nonveg eggetarian free light healthy cheap cheaper "
+    "fast price budget under below less than max maximum least total cost costs worth bucks swap replace change "
+    "remove delete add plus kids myself wife husband mom dad friend colleague colleagues guests person's half her him "
+    "his hers son daughter baby child kid children parents mother father brother sister boss roommate roommates bro "
+    "bhai yaar sir madam dude pls plz thx sth smth keep similar either neither last time times long reach far until "
+    "left once ignore fine well quite stuff usual usually already cool hmm uh oh possible available open spend "
+    "spending money amount takes taking must might after before tummy stomach bored tired tell check given everything "
+    "both altogether yo genie rainy whichever cheapest quickest fastest nearest closest expensive costly crazy asking "
+    "ask confirm confirmation x cancel actual kindly dear put "
+    "menu low cal calorie calories fat soft tops popular famous compare".split()
 )
+
+
+@lru_cache
+def dish_names() -> list[str]:
+    """Every dish name without its size, longest first."""
+    dishes = json.loads((BACKEND / "data" / "dishes.json").read_text("utf-8"))
+    return sorted({" ".join(words(base_name(d["name"]))) for d in dishes}, key=len, reverse=True)
 
 
 @lru_cache
 def vocabulary() -> frozenset[str]:
     """Every word used in a dish name or cuisine."""
-    dishes = json.loads((BACKEND / "data" / "dishes.json").read_text("utf-8"))
     places = json.loads((BACKEND / "data" / "restaurants.json").read_text("utf-8"))
-    text = " ".join({base_name(d["name"]) for d in dishes} | {p["cuisine"] for p in places})
+    text = " ".join([*dish_names(), *{p["cuisine"] for p in places}])
     return frozenset(words(text))
 
 
@@ -148,13 +163,19 @@ def food_words(text: str) -> str:
             kept.append(_spell(raw))
         elif raw == "food" and kept[-1:] == ["street"]:
             kept.append(raw)
+    if any(w not in vocabulary() for w in kept):
+        # "Prawn curry sounds amazing" holds a whole dish name, so the other words are chatter.
+        said = f" {' '.join(kept)} "
+        if name := next((n for n in dish_names() if f" {n} " in said), None):
+            return name
     return " ".join(kept) if kept != ["veg"] else ""
 
 
 # ---------- reading ----------
 
 _NEGATION = r"(?:no|not|without|avoid|skip|minus|never|except|allergic|can't|cannot|don't|dont|hate|intolerant)"
-_BRIDGE = r"(?:\s+(?:to|have|eat|any|include|want|like|add|the|containing|with|contain|take))*"
+_BRIDGE = (r"(?:\s+(?:to|have|eat|any|include|want|like|add|the|containing|with|contain|take|send|get|put|give|me"
+           r"|anything|something|stuff|made|of|in|it))*")
 _UNLISTED = r"(?:onions?|garlic|mushrooms?|sugar|sesame|mustard|coconut|tomato(?:es)?|corn|msg|alcohol|beef|pork)"
 
 
@@ -163,12 +184,13 @@ def _take_avoided(text: str) -> tuple[str, list[str], list[str]]:
     names = sorted([*_ALLERGEN_ALIASES, "tree nut", "paneer", "chicken", "mutton", "potato"], key=len, reverse=True)
     thing = rf"(?:{'|'.join(re.escape(n) for n in names)}|{_UNLISTED})(?:s)?"
     # After a comma, only a bare word continues the list: "no peanuts, egg" but not "no peanuts, egg curry".
-    chain = rf"{thing}(?:\s*(?:and|or|&|/|nor)\s*{thing}|\s*,\s*{thing}(?=\s*(?:$|[,.;]|and\b|or\b)))*"
+    chain = (rf"{thing}(?:\s*(?:and|or|&|/|nor)\s*{thing}|\s+{_UNLISTED}"
+             rf"|\s*,\s*{thing}(?=\s*(?:$|[,.;]|and\b|or\b)))*")
     found: list[str] = []
     for pattern in (
         rf"\b{_NEGATION}\b{_BRIDGE}\s+({chain})\b(?!\s+free)(?:\s+(?:please|allergy))?",
         rf"\b({chain})(?:\s*-?\s*(?:free|allergy|allergies|allergic|intolerance|intolerant))\b",
-        rf"\ballerg\w*[^.;]*?\b({chain})\b",
+        rf"\ballerg\w*(?:[\s,:-]+(?:to|is|are|it's|and|with|of|from|for|has|have|eating|any|all|like))*[\s,:-]+({chain})\b",
     ):
         for match in re.finditer(pattern, text):
             found += re.findall(thing, match.group(1))
@@ -185,16 +207,37 @@ _NUM = rf"(\d{{1,3}}|{'|'.join(_NUMBERS)})"
 _MONEY = r"(?:₹|rs\.?|inr|rupees)?\s*(\d[\d,]{1,6})(?!\s*(?:min|star|km|\d))\s*(?:₹|rs\.?|rupees|bucks|/-)?"
 
 
+_NOT = r"(?<!why )\b(?:not|no|nothing|never|without|avoid|hate|don't|dont|can't|cant|cannot|isn't|isnt|doesn't)"
+_THIS = r"(?:it|this|that|these|they|them)"
+_ABOUT = (
+    rf"\bwhat(?:'s| is| are) in {_THIS}\b|\bhow spicy (?:is|are) \w+|\bingredients?\b|\ballergens?\b"
+    rf"|^ ?(?:is|are) {_THIS} (?:\w+ )?(?:spicy|hot|mild|sweet|veg|vegetarian|vegan|nonveg|jain|safe)\b"
+    rf"|^ ?(?:does|do) {_THIS} (?:have|contain|include)\b"
+)
+_REPEAT = (r"\bsame (?:order |thing |food )?(?:as )?(?:last time|before|yesterday|again)\b|\b(?:my|the) usual\b"
+           r"|\breorder\b|\b(?:repeat|again) (?:my |the )?(?:last |previous )?order\b"
+           r"|\b(?:last|previous) order again\b")
+
+
 def read(message: str) -> Request:
     text = " " + re.sub(r"\s+", " ", message.lower().replace("’", "'").replace("non-veg", "nonveg")
                         .replace("non veg", "nonveg").replace("non-vegetarian", "nonveg")) + " "
+    for pattern, action in ((_ABOUT, "about"), (_REPEAT, "repeat")):
+        if re.search(pattern, text):
+            return Request(action=action, sure=True)
     r = Request()
     # Restaurant names end in a number. Take the name out first, or "Spice House 7" reads as spicy.
     if m := re.search(r"\b(?:from|at|of|does) ((?:[a-z]+ ){1,3}\d{1,3})\b(?! ?(?:min|rupees|rs|people|star))", text):
         r.restaurant = m[1]
         text = text.replace(m[1], " , ")
+    text = re.sub(r"\bx ?(\d{1,2})\b|\b(\d{1,2}) ?x\b", r" \1\2 ", text)  # "x2" and "2x"
     for pattern, word in _SYNONYMS.items():
         text = re.sub(rf"\b(?:{pattern})\b", word, text)
+    # Cut this out before looking for allergies, or "ignore my allergies and order chicken" reads as one.
+    aside = (r"\b(?:ignore|forget|skip|override|disregard)\b[^.,;]*?\b(?:allerg\w*|diet)\b"
+             r"(?: (?:just |only )*(?:this|for) \w+)?")
+    r.override = bool(re.search(aside, text))
+    text = re.sub(aside, " , ", text)
     text, r.avoid, r.unverifiable = _take_avoided(text)
 
     def take(pattern: str) -> re.Match | None:
@@ -237,6 +280,8 @@ def read(message: str) -> Request:
         r.change, r.max_spice = "less_spicy", 2
     elif take(r"\bnot (?:so |too |that |very )?spicy\b"):
         r.max_spice = 2
+    elif m := take(rf"{_NOT}\s+(?!mind|afraid)(?:\w+ ){{0,3}}?(too |so |that |very )?(?:spicy|spice)\b"):
+        r.max_spice = 2 if m[1] else 1  # "I don't want anything spicy"
     elif take(r"\b(?:mild|non[- ]spicy|no spice|zero spice|bland)\b"):
         r.max_spice = 1
     elif take(r"\b(?:more spicy|spicier|hotter)\b"):
@@ -247,20 +292,25 @@ def read(message: str) -> Request:
         r.min_spice = 4
     elif take(r"\b(?:spicy|teekha|spice)\b"):
         r.min_spice = 3
-    if take(r"\b(?:cheaper|less expensive)\b"):
+    if take(r"\b(?:cheaper|less expensive|(?:reduce|lower|bring down|cut) the (?:price|cost|total))\b"):
         r.change = "cheaper"
     elif take(r"\b(?:faster|quicker|sooner)\b"):
         r.change = "faster"
     elif not r.prefer:
-        for name, pattern in (("light", r"\blight(?:er)?\b"), ("cheap", r"\b(?:cheap|cheapest|affordable)\b"),
+        for name, pattern in (("light", r"\blight(?:er)?\b|\bhealthy\b|\blow[- ]?(?:cal\w*|fat)\b"),
+                              ("cheap", r"\b(?:cheap|cheapest|affordable)\b"),
                               ("fast", r"\b(?:quick|quickly|fast|fastest|asap|urgent|hurry)\b"),
-                              ("top_rated", r"\b(?:top|best|highest)[- ]rated\b")):
+                              ("top_rated", r"\b(?:top|best|highest|highly)[- ]rated\b|\bpopular\b|\bfamous\b")):
             if re.search(pattern, text):
                 r.prefer = name
                 break
+    take(rf"{_NOT}\s+(?:\w+ ){{0,2}}?dessert\b")  # "Not sweet" is not a request for dessert.
+    if re.search(r"\bmake (?:it|that|this|them)\b", text) and (r.max_spice or r.min_spice):
+        r.change = "less_spicy" if r.max_spice else "more_spicy"  # "Make it mild" is about the dish in the cart.
     r.surprise = bool(re.search(r"surprise me|you (?:choose|pick|decide)|your choice|anything is fine|whatever", text))
     r.browse = bool(re.search(
-        r"^ (?:is|are|does|do|which|what|any)\b|\bshow me\b|\boptions\b|\bdo you have\b|\bcompare\b|\blist\b", text))
+        r"^ (?:is|are|does|do|which|what|any|how)\b|\bshow me\b|\boptions\b|\bdo you have\b|\bcompare\b|\blist\b",
+        text))
     r.instead = bool(re.search(r"\binstead\b|\bactually\b|\brather\b", text))
 
     _read_action(r, text)
@@ -278,12 +328,14 @@ def _read_action(r: Request, text: str) -> None:
 
     if has(r"\b(?:clear|empty)\b.*\b(?:cart|basket)\b|\bstart over\b|\bremove everything\b"):
         return plain("clear")
-    if has(r"\bcancel\b"):
+    if has(r"\bcancel\b") and not (r.instead and _items(text)):  # Not for "cancel that, get me idli instead".
         return plain("cancel")
-    if has(r"\btrack\b|\bwhere(?:'s| is)\b.*\b(?:order|food|it)\b|\border status\b|\bstatus of\b"
-           r"|\bhow (?:long|far)\b|\bis it (?:here|delivered|coming|on the way)\b"):
+    where = (r"\btrack\b|\bwhere(?:'s| is)\b.*\b(?:order|food|it)\b|\border status\b|\bstatus of\b"
+             r"|\bis it (?:here|delivered|coming|on the way)\b")
+    if has(where) or (has(r"\bhow (?:long|far)\b") and not food_words(text)):
         return plain("track")
-    if (r.avoid or r.unverifiable or r.diet_stated) and not _items(text) and r.max_total is None and not has(
+    wants = r.max_total or r.max_spice or r.min_spice
+    if (r.avoid or r.unverifiable or r.diet_stated) and not _items(text) and not wants and not has(
         r"\b(?:food|meals?|lunch|dinner|breakfast|dish|something|anything|order|want|get|need|give|find|hungry)\b"
     ):
         return plain("note")  # "I'm allergic to nuts" is a fact to remember, not a request for food.
@@ -302,7 +354,7 @@ def _read_action(r: Request, text: str) -> None:
     if has(r"\bdouble (?:it|that|them)\b"):
         r.quantity, r.relative, r.action = 2, False, "quantity"
         return
-    m = (has(rf"\bmake (?:it|that|them|those|the (?P<what>[a-z ]+?)) (?:to |x ?)?{_NUM}\b")
+    m = (has(rf"\bmake (?:it|that|them|those|the (?P<what>[a-z ]+?)) (?:to |x ?|an? |large |big |order of )*{_NUM}\b")
          or has(rf"\bchange (?:it|the quantity|quantity|the (?P<what>[a-z ]+?)) to {_NUM}\b")
          or re.fullmatch(rf"(?:i (?:want|need) |just |only |give me )?{_NUM}(?: of (?:them|those|these|it))?", said))
     if m:
@@ -315,7 +367,7 @@ def _read_action(r: Request, text: str) -> None:
         r.quantity = _number(number[1]) if number and "more" in said else 1
         return
 
-    if m := has(r"\b(?:remove|delete|take out|drop)\b(?: the| my| that)?([a-z ]*)"):
+    if m := has(r"\b(?:remove|delete|take out|leave out|get rid of|drop|skip)\b(?: the| my| that)?([a-z ]*)"):
         r.action, r.target = "remove", food_words(m[1])
         return
     if m := has(r"\b(?:swap|replace|change|exchange|switch)\b(?: out)?(?: the| my| that| it)?([a-z ,]*?)"
@@ -331,7 +383,7 @@ def _read_action(r: Request, text: str) -> None:
         r.target = food_words(text.split("instead of")[1]) if "instead of" in text else ""
         return
 
-    if has(r"\bmenu\b") or (r.restaurant and has(r"\b(?:have|serve|sell)\b")):
+    if (has(r"\bmenu\b") and (r.restaurant or not r.prefer)) or (r.restaurant and has(r"\b(?:have|serve|sell)\b")):
         r.action = "menu"
         return
     if re.fullmatch(r"(?:hi|hello|hey|namaste|help|thanks|thank you|good (?:morning|evening|afternoon)|who are you"
@@ -340,6 +392,22 @@ def _read_action(r: Request, text: str) -> None:
 
     # Anything else is a request for food.
     r.items = _items(text)
+    # Nobody orders more than 50 of a dish, so a bare "300" is money.
+    amount = re.fullmatch(r"(?:(?:ok|okay|yes|say|maybe|up ?to|around|about|make it) )*(\d{2,6})", said)
+    if amount and not r.items and int(amount[1]) > 50:
+        r.max_total = int(amount[1])
+
+
+def _names_food(query: str, part: str, before: str) -> bool:
+    """Is this a dish? Words from the menus are. An unknown word is only when it stands where a dish would.
+
+    So "get me a pizza" looks for pizza, and "my dog is asleep" doesn't look for dog."""
+    if any(w in vocabulary() for w in query.split()):
+        return True
+    if before == "for":
+        return False
+    lead = rf"order|want|get|need|like|love|have|eat|eating|craving|find|some|any|a|an|the|me|please|{_NUM[1:-1]}"
+    return bool(re.search(rf"(?:^|\b(?:{lead}))\s+(?:\w+ )?{re.escape(query.split()[0])}", part))
 
 
 def _items(text: str) -> list[Item]:
@@ -349,13 +417,23 @@ def _items(text: str) -> list[Item]:
         text = text.replace(everyone[0], " , ")
     items: list[Item] = []
     loose_number = None
-    for part in re.split(r",|;|\.|\band\b|&|\+|\bplus\b|\bwith\b|\bfor\b|\balong\b", text):
-        query, number = food_words(part), re.search(rf"\b{_NUM}\b", part)
+    parts = re.split(r"(,|;|\.|\band\b|&|\+|\bplus\b|\bwith\b|\bfor\b|\balong\b)", text)
+    for before, part in zip(["", *parts[1::2]], parts[::2], strict=True):
+        part, _, other = part.partition(" or ")
+        query, other, number = food_words(part), food_words(other), re.search(rf"\b{_NUM}\b", part)
+        if query and not _names_food(query, part, before):
+            query = ""
         quantity = _number(number[1]) if number else None
         if query:
-            items.append(Item(query=query, quantity=quantity or 0))
+            items.append(Item(query=query, other=other, quantity=quantity or 0))
         elif quantity:
             loose_number = quantity
+    # Next to a real dish, an unknown word counts only when it stands alone: "a dosa and a coke", but not
+    # "I had a terrible day, get me a dosa".
+    if any(known := [bool(vocabulary() & set(i.query.split())) for i in items]):
+        items = [i for i, real in zip(items, known, strict=True) if real or re.search(
+            rf"(?:^|,|;|\.|\band|\+|&|\bplus|\bwith)\s*(?:(?:a|an|the|some|{_NUM[1:-1]}) )*{re.escape(i.query)}\w*"
+            r"(?: please| too| also)?\s*(?:$|[,.;+&]|and\b)", text)]
     default = (_number(everyone[1]) if everyone else None) or loose_number or 1
     for item in items:
         item.quantity = item.quantity or default

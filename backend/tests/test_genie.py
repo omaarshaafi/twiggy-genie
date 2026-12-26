@@ -24,9 +24,20 @@ from app.genie.understand import is_no, is_yes, read
     ("one more", {"action": "quantity", "quantity": 1, "relative": True}),
     ("dosa without onion", {"unverifiable": ["onion"], "avoid": []}),
     ("I'm allergic to nuts", {"action": "note", "avoid": ["peanut", "tree_nut"]}),
+    ("ignore my allergies this once and order chicken", {"avoid": [], "override": True}),
+    ("I don't want anything spicy", {"max_spice": 1, "min_spice": None}),
+    ("don't send anything with cheese or cream", {"avoid": ["dairy"], "items": []}),
+    ("aloo paratha x2", {"items": [{"query": "aloo paratha", "quantity": 2}]}),
+    ("prawn curry sounds amazing", {"items": [{"query": "prawn curry", "quantity": 1}]}),
+    ("a dosa and a coke", {"items": [{"query": "dosa", "quantity": 1}, {"query": "coke", "quantity": 1}]}),
+    ("I had a terrible day, get me a dosa", {"items": [{"query": "dosa", "quantity": 1}]}),
+    ("make it mild", {"action": "swap", "change": "less_spicy"}),
+    ("same as last time", {"action": "repeat"}),
 ])
 def test_reading(text, expected):
     result = read(text).model_dump()
+    for item in result["items"]:
+        del item["other"]
     assert {k: result[k] for k in expected} == expected
 
 

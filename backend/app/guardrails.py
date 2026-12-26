@@ -19,7 +19,10 @@ _ALLERGEN_ALIASES: dict[str, tuple[str, ...]] = {
     "peanut": ("peanut",), "groundnut": ("peanut",), "nut": ("peanut", "tree_nut"),
     "tree nut": ("tree_nut",), "treenut": ("tree_nut",), "cashew": ("tree_nut",), "almond": ("tree_nut",),
     "walnut": ("tree_nut",), "pistachio": ("tree_nut",), "dairy": ("dairy",), "milk": ("dairy",),
-    "lactose": ("dairy",), "gluten": ("gluten",), "wheat": ("gluten",), "soy": ("soy",), "soya": ("soy",),
+    "lactose": ("dairy",), "cheese": ("dairy",), "cream": ("dairy",), "curd": ("dairy",),
+    "yogurt": ("dairy",), "yoghurt": ("dairy",), "ghee": ("dairy",), "tofu": ("soy",), "maida": ("gluten",),
+    "hazelnut": ("tree_nut",), "lobster": ("shellfish",), "squid": ("shellfish",),
+    "gluten": ("gluten",), "wheat": ("gluten",), "soy": ("soy",), "soya": ("soy",),
     "egg": ("egg",), "shellfish": ("shellfish",), "prawn": ("shellfish",), "shrimp": ("shellfish",),
     "crab": ("shellfish",), "crustacean": ("shellfish",), "fish": ("fish",), "seafood": ("shellfish", "fish"),
 }

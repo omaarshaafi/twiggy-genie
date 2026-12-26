@@ -191,7 +191,7 @@ function describe({ tool, args }: Step): string {
   if (tool !== "search_restaurants") return "";
   const parts = [
     args.query && `“${args.query}”`,
-    args.max_price && `up to ${rupees(args.max_price as number)}`,
+    args.max_price && (args.max_price as number) < 100000 && `up to ${rupees(args.max_price as number)}`,
     args.max_eta_minutes && `within ${args.max_eta_minutes} minutes`,
     args.min_spice && `spice ${args.min_spice} or more`,
     args.max_spice !== undefined && `spice ${args.max_spice} or less`,

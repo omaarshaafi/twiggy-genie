@@ -105,7 +105,7 @@ async def run_case(http: httpx.AsyncClient, case: dict) -> dict:
     seen: dict = {}
     for message in case["messages"]:
         message = re.sub(r"\{(R\d+)\}", lambda m: PLACES[m[1]]["name"], message)
-        seen = await chat.send(message)
+        seen = await chat.send(message, may_order=message in ("yes", "ok order"))
     first = seen
     asked = "choices" in first and "preview" not in first
 

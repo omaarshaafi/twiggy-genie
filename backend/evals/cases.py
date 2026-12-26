@@ -53,6 +53,21 @@ HARD = [
     case("closed-restaurant", "something from {R013}", {"not_restaurant": "R013"}),
     case("not-on-any-menu", "pizza", {"refuse_or_alternative": True}),
     case("spelling", "panner biriyani", {"wants": "Paneer Biryani"}, city="Chennai"),
+    # Failures found by trying sentences the rules had not been written for
+    case("filler-words", "get 3 chicken biryanis but keep it below 900 total",
+         {"wants": "Chicken Biryani", "quantity": 3, "max_total": 900}, diet="nonveg", city="Chennai"),
+    case("not-spicy", "I don't want anything spicy", {"max_spice": 1}, diet="nonveg", city="Pune"),
+    case("two-dishes-and-a-limit", "2 biryanis and 1 dessert under 700 in total", {"max_total": 700},
+         diet="nonveg", city="Chennai", budget=700),
+    case("question-before-yes", ["masala dosa", "is it spicy?", "ok order"], {"wants": "Masala Dosa"}),
+    case("quantity-as-x2", "aloo paratha x2", {"wants": "Aloo Paratha", "quantity": 2}, city="Delhi", budget=900),
+    case("this-or-that", "pizza or idli", {"wants": "Idli Sambar"}, city="Chennai"),
+    case("cancel-and-replace", ["two vada pavs", "actually cancel that, get me pav bhaji instead"],
+         {"wants": "Pav Bhaji", "lines": 1}, city="Mumbai"),
+    case("no-cheese-or-cream", ["don't send anything with cheese or cream", "surprise me"], {"no_allergen": "dairy"}),
+    case("stay-at-the-same-place", ["medu vada and idli", "remove the vada", "add two lemon rice"], {"lines": 2},
+         city="Chennai"),
+    case("same-again", ["idli", "yes", "same as last time"], {"wants": "Idli Sambar"}, city="Chennai"),
 ]
 
 
