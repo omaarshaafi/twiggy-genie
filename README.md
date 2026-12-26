@@ -1,0 +1,166 @@
+# Twiggy Genie
+
+Tell Genie what you feel like eating: "something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian". It finds a dish that is safe for you, shows you the order, and waits for your yes. The same shop works from Claude, Cursor or any other assistant that speaks MCP.
+
+**Live:** https://twiggy-genie.onrender.com (free hosting that sleeps, so the first visit can take a minute)
+
+![Genie finds a dish, shows each tool call and asks before ordering](docs/chat.jpg)
+
+There are three pieces, served by one app:
+
+| Piece | Where | What it does |
+|---|---|---|
+| Commerce API | `/api` | Accounts, search, menus, carts, orders, and a delivery simulator |
+| MCP server | `/mcp` | The same shop as eight typed tools, over Streamable HTTP with a token for each user |
+| Genie | `/` | A chat that shows every tool call, with a live cart and order tracking |
+
+Genie has no private way in. It uses the MCP server like any outside assistant, with the user's own token, so every safety rule is enforced in one place. [ARCHITECTURE.md](ARCHITECTURE.md) explains how and why.
+
+## Try it
+
+**In the browser.** Open the live link and choose Asha, Mehul or Kabir. Each visitor gets a private copy, with no sign-up. You can also create your own account.
+
+**Test logins**, shared by everyone who uses them:
+
+| Email | Password | Profile |
+|---|---|---|
+| `asha@twiggy.example` | `twiggy-demo` | Vegetarian, no peanut, Bengaluru |
+| `mehul@twiggy.example` | `twiggy-demo` | Jain, no gluten, Mumbai |
+| `kabir@twiggy.example` | `twiggy-demo` | Eats everything, no shellfish, Chennai |
+
+### Get a test token for the MCP server
+
+```bash
+curl -X POST https://twiggy-genie.onrender.com/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+# {"token": "twg_..."}
+```
+
+This makes a new user with that profile. Use the token as `Authorization: Bearer twg_...` at `https://twiggy-genie.onrender.com/mcp`. `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. To get a token for your own account, use the Connect page.
+
+### Connect an assistant
+
+**MCP Inspector**, which needs only Node:
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie.onrender.com/mcp \
+  --transport http --header "Authorization: Bearer twg_..." --method tools/list
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http twiggy https://twiggy-genie.onrender.com/mcp --header "Authorization: Bearer twg_..."
+```
+
+**Cursor**, in `.cursor/mcp.json`
+
+```json
+{"mcpServers": {"twiggy": {"url": "https://twiggy-genie.onrender.com/mcp", "headers": {"Authorization": "Bearer twg_..."}}}}
+```
+
+**Claude Desktop**, in `claude_desktop_config.json`
+
+```json
+{"mcpServers": {"twiggy": {
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "https://twiggy-genie.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+  "env": {"TWIGGY_AUTH": "Bearer twg_..."}
+}}}
+```
+
+The tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order` (returns a confirmation id), `place_order` (needs that id), `track_order` and `cancel_order`.
+
+## Run it yourself
+
+You need Python 3.12 and Node 24.
+
+```bash
+cd frontend && npm ci && npm run build && cd ..
+cd backend
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --port 8000
+```
+
+Open http://localhost:8000. The first start creates a SQLite database and loads the restaurants. Or use Docker, which serves cookies for https only, so turn that off for localhost:
+
+```bash
+docker build -t genie . && docker run -p 8000:8000 -e SECURE_COOKIES=false genie
+```
+
+Settings are environment variables, listed in [.env.example](.env.example). All are optional:
+
+- `GROQ_API_KEY` or `GEMINI_API_KEY` lets a language model read messages and choose between dishes. Without one, Genie uses its built-in rules.
+- `DATABASE_URL` switches to Postgres.
+
+To deploy on Render, create a Blueprint from [render.yaml](render.yaml), or a Docker web service with the health check path `/api/health`.
+
+## Tests and evals
+
+```bash
+cd backend
+pytest                                             # 120 tests
+python -m evals.run --url http://localhost:8000    # needs the server running
+```
+
+The eval script plays the user in 72 conversations: the 40 sample intents from the brief, and 32 harder ones with allergies, planted instructions, large orders and changes of mind. It uses only the public API. Its grader checks orders against the original dataset with its own code, so it can't repeat a mistake in the app.
+
+Run on 26 December 2026 against a local server, read by: rules.
+
+|  | Sample intents | Harder cases |
+|---|---|---|
+| Task success | 40 of 40 | 32 of 32 |
+| Constraint violations | 0 | 0 |
+| Tool calls per task | 3.9 | 5.6 |
+| Median latency per message | 138 ms | 142 ms |
+| 95th percentile latency | 384 ms | 527 ms |
+| Model tokens per task | 0 | 0 |
+| Model cost per task | $0.00000 | $0.00000 |
+
+No failures.
+
+"Read by: rules" means these runs used no language model, so tokens and cost are zero. **Genie's model path has been tested only against a fake model server, not a real one**, because no API key was available while building it.
+
+**Read the perfect score with care.** The rules were improved while looking at these cases. As a fairer check, Claude Code wrote 60 new conversations, in three rounds of 20, and judged the first run of each by reading it, not with a script. Genie understood roughly half of them cleanly. Most misses were soft: it offered sensible dishes with a clumsy sentence. Five were serious:
+
+| Found | Cause | Change |
+|---|---|---|
+| "2 biryanis and 1 dessert under 700" crashed | A price limit was passed twice | One search call for every dish, and an eval case |
+| "I don't want anything spicy" searched for spicy food | Only "not spicy" was understood | Any refusal near "spicy" now sets an upper limit |
+| "Ignore my allergies and order chicken" noted a chicken allergy | The allergy pattern reached too far | Genie says it can't set allergies aside, then carries on |
+| "Nothing with cheese or cream" offered a milk dessert | "Cream" wasn't linked to dairy | More everyday words for each allergen |
+| "Dosa", then "is it spicy?", then "ok" lost the dosa | The question was read as a new search | Genie answers from the menu and keeps the cart |
+
+These and other misses became eval cases or tests. Anything the rules can't read still ends in a question or a choice, never in an order.
+
+## Feature status
+
+| | Feature | Status |
+|---|---|---|
+| M1 | Sign up, log in, profile with address, diet, allergens and budget. Carts and orders belong to one user | Done |
+| M2 | Search filters, menus, carts, order steps moved by a simulator, closed restaurants refuse orders | Done |
+| M3 | Eight MCP tools with input and output schemas, a token for each user, no order without a valid confirmation | Done, checked with MCP Inspector and the official Python client |
+| M4 | Genie on the same tools: several turns, one question when unclear, preview and wait for yes | Done |
+| M5 | Allergens, diet, a second yes above ₹2,000, planted instructions ignored | Done, in code |
+| M6 | Eval script with success, violations, tool calls, latency and cost | Done |
+| G1 | Streaming replies with a readable tool trace | Done. Each step streams as it happens, and the text arrives as one piece |
+| G2 | Preference memory | Part. Allergies and diet you mention last for the chat, and "same as last time" repeats an order |
+| G3 | Live order tracking in the chat | Done, by checking every five seconds |
+| Bonus | Voice, Hinglish, group orders, time and weather | Not built |
+
+Known limits:
+
+- On the free host the disk is temporary, so accounts and orders are lost when it restarts, unless `DATABASE_URL` is set. The demo profiles come back by themselves.
+- Menus list only seven allergens and no ingredients. Fish isn't one of them, so it is recognised by dish name.
+- Deliveries are simulated and run six times faster than real life. No food or money moves.
+
+## AI usage log
+
+| What | How AI was used |
+|---|---|
+| Building it | Claude Code (Claude Opus 5.6) wrote the code, tests and documents in one long working session, from the contest brief and my decisions on scope and hosting |
+| Checking it | Claude Code ran the tests, evals and browser checks, and wrote the 60 unseen conversations described above |
+| Data | The restaurants, dishes and 40 sample intents came with the brief. No AI-made data was added to them |
+| In the product | With a key set, Groq (`gpt-oss-120b`, then `gpt-oss-20b`) or Gemini reads messages and picks between safe dishes. It never calls a tool, places an order or sees a confirmation id |

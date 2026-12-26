@@ -251,6 +251,8 @@ async def main() -> None:
         full = json.dumps(report, indent=1, ensure_ascii=False) + "\n"
         (HERE / "results.json").write_text(full, "utf-8", newline="\n")
         (HERE / "results.md").write_text(markdown(report), "utf-8", newline="\n")
+    if any(not r["passed"] for r in results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
