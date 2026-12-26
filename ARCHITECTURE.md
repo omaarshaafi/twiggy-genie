@@ -93,7 +93,7 @@ What this can't prove is that an outside assistant really asked its user. The sh
 
 ## How Genie decides
 
-Each message becomes a `Request`: dishes, quantities, limits, things to avoid. The rules always read it. With a model key, the model reads it too and fills in the same form. The model's reading of the dish wins, because it is better at language. On allergies, diet, price and time, the **stricter** of the two wins. So a model can add a limit but never remove one.
+Each message becomes a `Request`: dishes, quantities, limits, things to avoid. The rules always read it. With a model key, the model reads it too and fills in the same form. The model's reading of the dish wins, because it is better at language. On allergies, diet, price and time, the **stricter** of the two wins. So a model can add a limit but never remove one. If it leaves out a food that the rules did read, the rules fill it in. Its reason for choosing a dish is shown only if it says nothing about allergens, diet or health.
 
 Then code chooses:
 

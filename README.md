@@ -127,16 +127,23 @@ Run on 26 December 2026 against a local server, read by: rules.
 | Task success | 40 of 40 | 32 of 32 |
 | Constraint violations | 0 | 0 |
 | Tool calls per task | 3.9 | 5.6 |
-| Median latency per message | 126 ms | 134 ms |
-| 95th percentile latency | 374 ms | 531 ms |
+| Median latency per message | 164 ms | 130 ms |
+| 95th percentile latency | 380 ms | 672 ms |
 | Model tokens per task | 0 | 0 |
 | Model cost per task | $0.00000 | $0.00000 |
 
 No failures.
 
-The same 72 cases also all passed against the live site on 26 December 2026, with no violations. On that small free server the median was 802 ms per message for the sample intents and 1,018 ms for the harder cases, and the 95th percentiles were 1,643 ms and 1,894 ms. CI runs them again on every push, inside the Docker image with 512 MB of memory.
+"Read by: rules" means this run used no language model, so tokens and cost are zero. CI repeats it on every push, inside the Docker image with 512 MB of memory.
 
-"Read by: rules" means these runs used no language model, so tokens and cost are zero. **Genie's model path has been tested only against a fake model server, not a real one**, because no API key was available while building it.
+**With a real model.** The live site uses Groq's `gpt-oss-120b` and `gpt-oss-20b`. All 72 cases passed there too, with no violations ([report](backend/evals/results-live.md)). The median was about 0.8 seconds per message, and the 95th percentile was 2.1 to 2.4 seconds. **Only 24 of the 72 cases reached a model.** The free plan's rate limit sent the rest to the rules, so this is not a full test of the model.
+
+An earlier run of 11 cases with the model passed only 9, and showed two faults that a fake model server had not:
+
+| Found | Change |
+|---|---|
+| "A dessert under 150" and "Chinese food, no soy" were read without the dessert or the Chinese food | If the model leaves out a food the rules did read, the rules' reading is used |
+| The model called a dish "likely soy-free" | A model's reason is dropped if it mentions allergens, diet or health. Only code may speak about those |
 
 **Read the perfect score with care.** The rules were improved while looking at these cases. As a fairer check, Claude Code wrote 60 new conversations, in three rounds of 20, and judged the first run of each by reading it, not with a script. Genie understood roughly half of them cleanly. Most misses were soft: it offered sensible dishes with a clumsy sentence. Five were serious:
 
