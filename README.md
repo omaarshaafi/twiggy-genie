@@ -2,7 +2,7 @@
 
 Tell Genie what you feel like eating: "something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian". It finds a dish that is safe for you, shows you the order, and waits for your yes. The same shop works from Claude, Cursor or any other assistant that speaks MCP.
 
-**Live:** https://twiggy-genie.onrender.com (free hosting that sleeps, so the first visit can take a minute)
+**Live:** https://twiggy-genie-z62i.onrender.com (free hosting that sleeps, so the first visit can take a minute)
 
 ![Genie finds a dish, shows each tool call and asks before ordering](docs/chat.jpg)
 
@@ -31,33 +31,33 @@ Genie has no private way in. It uses the MCP server like any outside assistant, 
 ### Get a test token for the MCP server
 
 ```bash
-curl -X POST https://twiggy-genie.onrender.com/api/eval/token \
+curl -X POST https://twiggy-genie-z62i.onrender.com/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # {"token": "twg_..."}
 ```
 
-This makes a new user with that profile. Use the token as `Authorization: Bearer twg_...` at `https://twiggy-genie.onrender.com/mcp`. `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. To get a token for your own account, use the Connect page.
+This makes a new user with that profile. Use the token as `Authorization: Bearer twg_...` at `https://twiggy-genie-z62i.onrender.com/mcp`. `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. To get a token for your own account, use the Connect page.
 
 ### Connect an assistant
 
 **MCP Inspector**, which needs only Node:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli https://twiggy-genie.onrender.com/mcp \
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-z62i.onrender.com/mcp \
   --transport http --header "Authorization: Bearer twg_..." --method tools/list
 ```
 
 **Claude Code**
 
 ```bash
-claude mcp add --transport http twiggy https://twiggy-genie.onrender.com/mcp --header "Authorization: Bearer twg_..."
+claude mcp add --transport http twiggy https://twiggy-genie-z62i.onrender.com/mcp --header "Authorization: Bearer twg_..."
 ```
 
 **Cursor**, in `.cursor/mcp.json`
 
 ```json
-{"mcpServers": {"twiggy": {"url": "https://twiggy-genie.onrender.com/mcp", "headers": {"Authorization": "Bearer twg_..."}}}}
+{"mcpServers": {"twiggy": {"url": "https://twiggy-genie-z62i.onrender.com/mcp", "headers": {"Authorization": "Bearer twg_..."}}}}
 ```
 
 **Claude Desktop**, in `claude_desktop_config.json`
@@ -65,7 +65,7 @@ claude mcp add --transport http twiggy https://twiggy-genie.onrender.com/mcp --h
 ```json
 {"mcpServers": {"twiggy": {
   "command": "npx",
-  "args": ["-y", "mcp-remote", "https://twiggy-genie.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-z62i.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
   "env": {"TWIGGY_AUTH": "Bearer twg_..."}
 }}}
 ```
@@ -120,6 +120,8 @@ Run on 26 December 2026 against a local server, read by: rules.
 | Model cost per task | $0.00000 | $0.00000 |
 
 No failures.
+
+The same 72 cases also all passed against the live site on 26 December 2026, with no violations. On that small free server the median was 802 ms per message for the sample intents and 1,018 ms for the harder cases, and the 95th percentiles were 1,643 ms and 1,894 ms. CI runs them again on every push, inside the Docker image with 512 MB of memory.
 
 "Read by: rules" means these runs used no language model, so tokens and cost are zero. **Genie's model path has been tested only against a fake model server, not a real one**, because no API key was available while building it.
 

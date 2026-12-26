@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run every eval case against the image, with the memory and CPU of the free host
+      - name: Run every eval case against the image, with the 512 MB of the free host
         run: |
           docker run -d --name genie --memory 512m --memory-swap 512m --cpus 0.5 -p 8000:8000 genie
           timeout 90 sh -c 'until curl -fs localhost:8000/api/health; do sleep 1; done'
