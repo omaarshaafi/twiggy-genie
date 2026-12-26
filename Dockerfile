@@ -16,5 +16,6 @@ COPY --from=web /web/dist /srv/frontend/dist
 RUN useradd --system twiggy
 USER twiggy
 EXPOSE 8000
-# The host's proxy sets X-Forwarded-For, which the rate limits need to tell visitors apart.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --no-access-log"]
+# The host's proxy reuses idle connections. If we closed them first, a visitor could get a 502.
+# The proxy also sets X-Forwarded-For, which the rate limits need to tell visitors apart.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --timeout-keep-alive 120 --no-access-log"]

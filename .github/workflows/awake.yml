@@ -1,0 +1,17 @@
+# Opens the live site every ten minutes. This wakes it if the free host stopped it.
+# If it doesn't answer within about four minutes the run fails, and GitHub emails the repository's owner.
+name: Live site is up
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: awake
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: >
+          curl --fail --silent --show-error --max-time 60 --retry 12 --retry-delay 10 --retry-max-time 240 --retry-all-errors
+          https://twiggy-genie-z62i.onrender.com/api/health

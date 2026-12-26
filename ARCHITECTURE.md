@@ -26,6 +26,7 @@ Everything runs in one FastAPI process. The REST API and the MCP server are two 
 | `extra_menu.py` | The restaurants added beside the contest dataset, read from `data/extra_menu.txt` |
 | `places.py` | Cities, areas, distances, and which restaurants a current location gets |
 | `simulator.py` | Where an order is now |
+| `awake.py` | Visits the app's own address so the free host doesn't put it to sleep |
 | `mcp_server.py` | The eight tools and the token check |
 | `main.py` | REST API, chat stream, web app files |
 | `auth.py` | Passwords, sessions, tokens, rate limits |
@@ -129,7 +130,7 @@ If a model is slow, limited or returns nonsense, the next model is tried and the
 - **Current location without a map service.** `places.py` compares the position with known areas and a list of towns. It is free, and no third party learns where the user is. The cost is that an address is only as exact as "Current location, Koramangala". Away from the six cities, everyone shares one set of made-up restaurants at a fixed point, so the real position is never stored.
 - **Drawn food, not photos.** Every dish gets a picture from its name, with nothing to download or license. Two similar dishes look alike.
 - **The order simulator has no background job.** An order's step is worked out from the time it was placed, whenever someone looks. It survives restarts and the free host going to sleep. The cost is that nothing happens between looks, so there are no push messages.
-- **SQLite by default, Postgres by setting.** One file makes the project easy to run. Each write locks SQLite, which is fine for a demo. CI runs the tests on both.
+- **SQLite by default, Postgres by setting.** One file makes the project easy to run. With SQLite, requests take turns at the database. They wait in a queue in `db.py`, because SQLite's own waiting made some give up when 40 simulated visitors came at once. CI runs the tests on both.
 - **Rules before a model.** The rules are quick, free and predictable, and they keep the app working without a key. They also understand less. Unusual sentences are where a model helps most.
 - **The model gets a form, not tools.** A free tool-calling loop could handle odder requests. It would also be slower, cost more and need far more checking. Here a message uses at most two model calls.
 - **One answer, not word by word.** Tool steps stream as they happen. The reply itself is written by code, so there is nothing to wait for.

@@ -2,7 +2,7 @@
 
 Tell Genie what you feel like eating: "something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian". It finds a dish that is safe for you, shows you the order, and waits for your yes. The same shop works from Claude, Cursor or any other assistant that speaks MCP.
 
-**Live:** https://twiggy-genie-z62i.onrender.com (free hosting that sleeps, so the first visit can take a minute)
+**Live:** https://twiggy-genie-z62i.onrender.com (free hosting, kept awake. If the host restarts it, a visit can take a minute)
 
 ![The home page: search, current location, cuisines and food nearby](docs/home.jpg)
 
@@ -125,7 +125,7 @@ To deploy on Render, create a Blueprint from [render.yaml](render.yaml), or a Do
 
 ```bash
 cd backend
-pytest                                             # 194 tests
+pytest                                             # 196 tests
 python -m evals.run --url http://localhost:8000    # needs the server running
 ```
 
@@ -202,6 +202,7 @@ Who sees what:
 
 Known limits:
 
+- Render may restart a free service at any time, and it is then away for up to a minute. [awake.py](backend/app/awake.py) stops it from going to sleep, and [a GitHub job](.github/workflows/awake.yml) opens it from outside, which wakes it if it was stopped. If you deploy your own copy, change the address in that job. Awake all month, one service uses almost all of the free 750 hours, so a second one in the same workspace would use them up.
 - On the free host the disk is temporary, so accounts and orders are lost when it restarts, unless `DATABASE_URL` is set. The app then says you were signed out and why. The demo profiles come back by themselves.
 - Menus list only seven allergens and no ingredients. Fish isn't one of them, so it is recognised by dish name.
 - Speech recognition can mishear. Genie shows what it heard, and still needs a yes before it orders. Chrome's real recognition was tested on Windows with five phrases read by a computer voice. At first Genie got only one fully right. It now gets all five, but it was fixed using those same five, so this is not an accuracy figure. It has not been tested with real voices or on a phone.

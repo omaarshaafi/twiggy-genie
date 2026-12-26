@@ -2,7 +2,8 @@
 
 import json
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
+from threading import Lock
 
 from sqlalchemy import create_engine, event, func, insert, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -18,6 +19,10 @@ engine = create_engine(
     connect_args={"check_same_thread": False, "timeout": 15} if _sqlite else {},
 )
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
+
+# SQLite makes waiting requests sleep and try again, so on a busy day an unlucky one gives up with an error.
+# Waiting here instead wakes the next request at once. Postgres needs no queue.
+_queue = Lock() if _sqlite else nullcontext()
 
 if _sqlite:
 
@@ -36,7 +41,7 @@ if _sqlite:
 @contextmanager
 def session() -> Iterator[Session]:
     """One unit of work: commits at the end, rolls back on any error."""
-    with SessionLocal() as db, db.begin():
+    with _queue, SessionLocal() as db, db.begin():
         yield db
 
 

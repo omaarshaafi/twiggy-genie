@@ -22,6 +22,7 @@ from app.auth import (
     revoke_token,
     user_for_token,
 )
+from app.awake import stay_awake
 from app.config import settings
 from app.db import create_and_seed, session
 from app.demo import PERSONAS, create_demo_logins
@@ -41,7 +42,7 @@ SESSION_COOKIE = "twiggy_session"
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     create_and_seed()
     create_demo_logins()
-    async with mcp_app.router.lifespan_context(mcp_app):
+    async with mcp_app.router.lifespan_context(mcp_app), stay_awake():
         yield
 
 
