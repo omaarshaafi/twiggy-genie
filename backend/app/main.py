@@ -410,6 +410,8 @@ def web_app(path: str) -> FileResponse:
         # Built files carry a hash in their name, so they can be cached for ever.
         cache = "public, max-age=31536000, immutable" if Path(path).parts[0] == "assets" else "no-cache"
         return FileResponse(file, headers={"Cache-Control": cache})
+    if path.startswith("assets/"):
+        raise HTTPException(404, "There is no such file.")
     if not (root / "index.html").is_file():
         raise HTTPException(404, "The web app isn't built. Run npm run build in frontend/.")
     return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
